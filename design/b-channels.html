@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B — Channels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+:root{--ink:#04060D;--panel:#0B1020;--line:#1C2440;--text:#E9F0FF;--mute:#7E8BB0;--e-out:cubic-bezier(.05,.7,.1,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ink);color:var(--text);font:16px/1.45 "Chakra Petch",system-ui,sans-serif}
+body{background:radial-gradient(1200px 600px at 50% -10%,#14204a 0,transparent 60%),var(--ink);min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:28px 18px 64px}
+header{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+header img{width:72px;height:72px;border-radius:18px;object-fit:cover;transform:rotate(-4deg);border:2px solid var(--chan,#3DF5FF);transition:border-color .3s}
+h1{font:700 clamp(40px,9vw,88px)/.9 "Chakra Petch";letter-spacing:-.02em;text-transform:uppercase}
+.bio{color:var(--chan,#3DF5FF);font-weight:600;font-size:18px;margin-top:6px;transition:color .3s}
+.scope{position:relative;height:150px;margin:26px 0 8px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.scope canvas{width:100%;height:100%;display:block}
+.scope .freq{position:absolute;left:16px;top:12px;font-size:13px;color:var(--mute)}
+.scope .freq b{color:var(--text);font-size:22px;display:block;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 22px;scrollbar-width:none}
+nav button{flex:none;font:600 14px "Chakra Petch";color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+nav button[aria-pressed=true]{color:var(--ink);background:var(--c);border-color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;grid-auto-flow:dense}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr);gap:14px}}
+.tile{--rx:0deg;--ry:0deg;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s,border-color .2s,opacity .3s,filter .3s;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:90%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.18;transition:opacity .25s}
+.tile:hover{border-color:var(--c)}.tile:hover::after{opacity:.45}
+.tile:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.tile.big{grid-column:span 2;min-height:150px}
+.tile .ic{width:34px;height:34px;display:grid;place-items:center;font-weight:700;font-size:18px}
+.tile .ic img{width:26px;height:26px}
+.tile b{font-size:20px;position:relative}.tile small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.tile .ch{position:absolute;right:14px;top:14px;font-size:12px;color:var(--c)}
+.tile.dim{opacity:.18;filter:saturate(0)}
+.tile{opacity:0;animation:drop .5s var(--e-out) forwards}
+@keyframes drop{from{opacity:0;transform:perspective(700px) translateY(18px) rotateX(18deg)}to{opacity:1}}
+.ticker{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:12px 0;font-size:15px}
+.ticker div{display:inline-block;animation:tick 26s linear infinite}
+.ticker span{margin-right:48px}.ticker span em{font-style:normal;color:#3DF5FF;margin-right:8px}
+@keyframes tick{to{transform:translateX(-50%)}}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:28px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <header><img alt="Kota Ooka" src="https://ugc.production.linktr.ee/e31ee852-891c-4c3f-a5fc-96275341e9fc_JubUByZsdNAzcAxAftYYldjMjiYRoxN0zproIGWeWg-hkyUHKV-MXBFfZ7guzOYC1YLkREgQHQ-s800-c-k-c0x00ffffff-no-r.jpeg?io=true&size=avatar-v3_0"><div><h1>Kota Ooka</h1><p class="bio">I'm your bias!</p></div></header>
+  <div class="scope"><canvas id="sc"></canvas><div class="freq">NOW TUNED<b id="fq">ALL CH · 05</b></div></div>
+  <nav id="nav"></nav>
+  <div class="grid" id="grid"></div>
+  <div class="ticker"><div id="tk"></div></div>
+</div>
+<footer>v1.0.0 · GitHub</footer>
+<script>
+const all={id:"all",title:"All",color:"#E9F0FF"};
+nav.innerHTML=[all,...GROUPS].map((g,i)=>`<button style="--c:${g.color}" data-id="${g.id}" aria-pressed="${i==0}">${g.title}</button>`).join("");
+let n=0;grid.innerHTML=GROUPS.flatMap((g,gi)=>g.links.map((l,li)=>`<a class="tile ${li==0&&gi<2?"big":""}" data-g="${g.id}" href="${l.url}" style="--c:${g.color};animation-delay:${.1+(n++)*.04}s"><span class="ch">CH ${String(gi+1).padStart(2,"0")}</span><span class="ic">${l.icon?`<img src="${l.icon}" alt="">`:l.glyph}</span><b>${l.label}<small>${l.sub}</small></b></a>`)).join("");
+const items=ACTIVITY.map(a=>`<span><em>${a.kind}</em>${a.title} — ${a.meta}</span>`).join("");tk.innerHTML=items+items;
+let col="#3DF5FF",amp=1,target=1;
+nav.onclick=e=>{const b=e.target.closest("button");if(!b)return;nav.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));
+const id=b.dataset.id,g=GROUPS.find(g=>g.id==id);col=g?g.color:"#3DF5FF";document.documentElement.style.setProperty("--chan",col);
+fq.textContent=g?`CH ${String(GROUPS.indexOf(g)+1).padStart(2,"0")} · ${g.title.toUpperCase()}`:"ALL CH · 05";target=2.2;setTimeout(()=>target=1,500);
+document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("dim",id!="all"&&t.dataset.g!=id))};
+document.querySelectorAll(".tile").forEach(t=>{t.onpointermove=e=>{const r=t.getBoundingClientRect();t.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*14+"deg");t.style.setProperty("--rx",-((e.clientY-r.top)/r.height-.5)*14+"deg")};t.onpointerleave=()=>{t.style.setProperty("--rx","0deg");t.style.setProperty("--ry","0deg")};t.onpointerenter=()=>{target=1.7;col=getComputedStyle(t).getPropertyValue("--c")};});
+// オシロスコープ：選んだチャンネルの色で波形が流れ、操作で振れ幅が上がる
+const x=sc.getContext("2d");let W,H;function rs(){W=sc.width=sc.clientWidth*devicePixelRatio;H=sc.height=sc.clientHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+(function f(t){amp+=(target-amp)*.08;x.clearRect(0,0,W,H);x.strokeStyle="#1C2440";x.lineWidth=1;for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*W/8,0);x.lineTo(i*W/8,H);x.stroke()}
+for(let k=0;k<3;k++){x.beginPath();x.lineWidth=(3-k)*devicePixelRatio;x.strokeStyle=col;x.globalAlpha=k?.25:1;
+for(let i=0;i<=W;i+=4){const p=i/W;const y=H/2+Math.sin(p*14+t/300+k)*H*.18*amp*Math.sin(p*Math.PI)+Math.sin(p*41-t/180)*H*.05*amp;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()}x.globalAlpha=1;requestAnimationFrame(f)})(0);
+</script></body></html>

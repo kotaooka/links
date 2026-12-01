@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C — Orbit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+:root{--ink:#03020A;--text:#F5F3FF;--mute:#8F8AAE;--e-out:cubic-bezier(.05,.7,.1,1);--e-io:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ink);color:var(--text);font:16px/1.5 Sora,system-ui,sans-serif}
+canvas#st{position:fixed;inset:0;width:100%;height:100%}
+.stage{position:relative;display:grid;grid-template-columns:1fr;min-height:100vh;max-width:1240px;margin:auto}
+@media(min-width:960px){.stage{grid-template-columns:1.2fr 1fr;align-items:center}}
+.sys{position:relative;aspect-ratio:1;width:min(92vw,640px);margin:24px auto 0}
+.ring{position:absolute;inset:var(--i);border:1px solid rgba(255,255,255,.09);border-radius:50%}
+@keyframes rot{to{transform:rotate(360deg)}}
+.ring button{position:absolute;left:50%;top:0;translate:-50% -50%;border:0;cursor:pointer;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);color:#03020A;font:800 12px Syne;transition:scale .25s var(--e-out);box-shadow:0 0 0 6px color-mix(in oklab,var(--c) 18%,transparent)}
+.ring button:hover,.ring button[aria-pressed=true]{scale:1.25}
+.ring button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.ring button span{position:absolute;left:50%;top:calc(100% + 8px);translate:-50%;white-space:nowrap;color:var(--text);font:600 12px Sora}
+.core{position:absolute;inset:36%;border-radius:50%;overflow:hidden;animation:breathe 5s ease-in-out infinite}
+.core img{width:100%;height:100%;object-fit:cover}
+@keyframes breathe{50%{scale:1.04}}
+.panel{position:relative;padding:8px 22px 64px;max-width:520px;margin:auto;width:100%}
+h1{font:800 clamp(48px,10vw,96px)/.9 Syne;letter-spacing:-.03em}
+.bio{font:600 20px Syne;color:var(--c,#B9A8FF);margin:10px 0 26px;transition:color .3s}
+.list{min-height:280px}
+.list h2{font:800 28px Syne;color:var(--c);margin-bottom:12px}
+.list a{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--text);text-decoration:none;opacity:0;translate:24px 0;animation:in .45s var(--e-out) forwards}
+@keyframes in{to{opacity:1;translate:0}}
+.list a:hover b{color:var(--c)}
+.list a:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.list a .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 25%,transparent);font:800 14px Syne;flex:none}
+.list a .ic img{width:18px;height:18px}
+.list a b{font-weight:600;transition:color .15s}.list a small{margin-left:auto;color:var(--mute);font-size:13px}
+.act{margin-top:30px;font-size:14px;color:var(--mute)}.act b{color:var(--text);font-weight:600}
+footer{position:relative;text-align:center;color:var(--mute);font-size:13px;padding-bottom:28px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;translate:none!important}}
+</style></head><body>
+<canvas id="st"></canvas>
+<div class="stage">
+  <div class="sys" id="sys"><div class="core"><img alt="Kota Ooka" src="https://ugc.production.linktr.ee/e31ee852-891c-4c3f-a5fc-96275341e9fc_JubUByZsdNAzcAxAftYYldjMjiYRoxN0zproIGWeWg-hkyUHKV-MXBFfZ7guzOYC1YLkREgQHQ-s800-c-k-c0x00ffffff-no-r.jpeg?io=true&size=avatar-v3_0"></div></div>
+  <div class="panel" id="panel"><h1>Kota<br>Ooka</h1><p class="bio">I'm your bias!</p><div class="list" id="list"></div>
+  <p class="act" id="act"></p></div>
+</div>
+<footer>v1.0.0 · GitHub</footer>
+<script>
+// 5 つのカテゴリーが惑星としてアバターの周りを回る。押すとそのカテゴリーのリンクが右に出る
+const conf=[[ "0%",38,46],["7%",52,40],["14%",64,36],["21%",80,32],["28%",100,30]];
+const planets=GROUPS.map((g,i)=>{const [ins,d,sz]=conf[i];const r=document.createElement("div");r.className="ring";r.style.cssText=`--i:${ins};--c:${g.color};--s:${sz}px`;
+r.innerHTML=`<button aria-pressed="false" data-i="${i}" aria-label="${g.title}">${g.links.length}<span>${g.title}</span></button>`;sys.prepend(r);return {b:r.querySelector("button"),d,a0:i*72}});
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+(function orbit(t){planets.forEach(p=>{const a=(p.a0+(still?0:t/1000*360/p.d))*Math.PI/180;p.b.style.left=50+50*Math.sin(a)+"%";p.b.style.top=50-50*Math.cos(a)+"%"});requestAnimationFrame(orbit)})(0);
+function show(i){const g=GROUPS[i];panel.style.setProperty("--c",g.color);sys.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.i==i));
+list.innerHTML=`<h2>${g.title}</h2>`+g.links.map((l,k)=>`<a href="${l.url}" style="animation-delay:${k*.06}s"><span class="ic">${l.icon?`<img src="${l.icon}" alt="">`:l.glyph}</span><b>${l.label}</b><small>${l.sub}</small></a>`).join("")}
+sys.onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};show(0);
+act.innerHTML="Recently — "+ACTIVITY.map(a=>`<b>${a.title}</b> (${a.kind})`).join(", ");
+// 星：奥行きのある 3 層がカーソルと逆にずれる
+const c=st,x=c.getContext("2d");let W,H,mx=0,my=0;const S=[...Array(260)].map(()=>[Math.random(),Math.random(),Math.random()*3|0]);
+function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+(function f(t){x.clearRect(0,0,W,H);S.forEach(([sx,sy,z])=>{const k=(z+1)*14*devicePixelRatio;x.globalAlpha=.25+z*.25+Math.sin(t/700+sx*50)*.15;x.fillStyle="#fff";x.fillRect(((sx*W-mx*k)%W+W)%W,((sy*H-my*k)%H+H)%H,(z+1)*.8*devicePixelRatio,(z+1)*.8*devicePixelRatio)});requestAnimationFrame(f)})(0);
+</script></body></html>
