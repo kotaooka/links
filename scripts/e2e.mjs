@@ -156,6 +156,26 @@ await check("reduced motion: background and shapes stay still", async () => {
   await page.context().close();
 });
 
+await check("phone: sparkles twinkle and the ring, avatar and name glow", async () => {
+  const page = await phone();
+  const sparks = await page.locator(".spark").evaluateAll((els) => els.map((el) => el.getAnimations().some((a) => a.playState === "running")));
+  assert.ok(sparks.length >= 10 && sparks.every(Boolean), `sparks ${sparks.length}`);
+  const g = await page.evaluate(() => ({
+    ring: getComputedStyle(document.querySelector(".o1")).boxShadow,
+    ava: getComputedStyle(document.querySelector(".ava")).boxShadow,
+    name: getComputedStyle(document.querySelector("h1 span + span")).filter,
+  }));
+  assert.ok(g.ring !== "none" && g.ava !== "none" && g.name.includes("drop-shadow"), JSON.stringify(g));
+  await page.context().close();
+});
+
+await check("reduced motion: no sparkles", async () => {
+  const page = await phone({ reducedMotion: "reduce" });
+  const shown = await page.locator(".spark").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+  assert.equal(shown, 0);
+  await page.context().close();
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));

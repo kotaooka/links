@@ -110,5 +110,18 @@ function aurora() {
   start();
 }
 
+function sparkles(n = 16) {
+  const colors = ["255, 61, 203", "61, 245, 255", "140, 123, 255"];
+  const scene = $(".scene");
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("i");
+    el.className = "spark";
+    const r = (a, b) => a + Math.random() * (b - a);
+    el.style.cssText = `--x:${r(2, 96)}%;--y:${r(4, 94)}%;--s:${r(2, 4).toFixed(1)}px;--t:${r(3.5, 7).toFixed(1)}s;--d:${(-r(0, 7)).toFixed(1)}s;--g:rgba(${colors[i % 3]}, 0.9)`;
+    scene.append(el);
+  }
+}
+
 aurora();
+sparkles();
 load();
