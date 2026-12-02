@@ -159,3 +159,52 @@ test("collect drops the old cover from a kept previous item, since the file is n
   assert.equal(track.image, undefined);
   assert.equal(track.title, "A — B");
 });
+
+import { parseMal } from "../scripts/fetch-activity.mjs";
+
+const malRss = `<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel>
+<title>kotaooka&apos;s Manga</title>
+<item><title>Hirayasumi - Manga</title><link>https://myanimelist.net/manga/137303/Hirayasumi</link>
+<description><![CDATA[Reading - 104 of 104 chapters]]></description><pubDate>Sat, 28 Nov 2026 00:35:28 -0800</pubDate></item>
+<item><title>Tom &amp; Jerry&apos;s - Manga</title><link>https://myanimelist.net/manga/1/X</link>
+<description><![CDATA[Completed - 12 of 12 chapters]]></description><pubDate>Thu, 26 Nov 2026 04:27:15 -0800</pubDate></item>
+</channel></rss>`;
+
+test("parseMal returns the most recently updated manga", () => {
+  assert.deepEqual(parseMal(malRss), [{
+    source: "MyAnimeList", action: "Reading ch. 104", title: "Hirayasumi",
+    url: "https://myanimelist.net/manga/137303/Hirayasumi", date: "2026-11-28T08:35:28.000Z",
+  }]);
+});
+
+test("parseMal decodes entities, skips bad links and handles junk", () => {
+  const second = malRss.replace(/<item>[\s\S]*?<\/item>/, "");
+  assert.equal(parseMal(second)[0].title, "Tom & Jerry's");
+  assert.equal(parseMal(second)[0].action, "Completed ch. 12");
+  const evil = malRss.replace("https://myanimelist.net/manga/137303/Hirayasumi", "javascript:alert(1)");
+  assert.equal(parseMal(evil)[0].title, "Tom & Jerry's");
+  assert.deepEqual(parseMal("<html>Blocked</html>"), []);
+  assert.deepEqual(parseMal(""), []);
+  const noCh = malRss.replace("Reading - 104 of 104 chapters", "Plan to Read - 0 of ? chapters");
+  assert.equal(parseMal(noCh)[0].action, "Plan to Read");
+});
+
+const text = (body) => ({ ok: true, status: 200, text: async () => body, json: async () => JSON.parse(body) });
+
+test("collect adds the manga, asks the MAL feed for kotaooka, and keeps the previous one on failure", async () => {
+  const urls = [];
+  const f = async (url) => {
+    urls.push(url);
+    if (url.includes("myanimelist.net")) return text(malRss);
+    return routeAll({ "api.github.com": many, "api.listenbrainz.org": lb })(url);
+  };
+  const { items } = await collect(f, { items: [] }, {});
+  assert.equal(items.filter((i) => i.source === "MyAnimeList").length, 1);
+  assert.ok(urls.includes("https://myanimelist.net/rss.php?type=rm&u=kotaooka"));
+  const prev = { source: "MyAnimeList", action: "Reading ch. 1", title: "Old", url: "https://myanimelist.net/manga/1/X", date: "2026-11-01T00:00:00.000Z" };
+  const down = await collect(async (url) => {
+    if (url.includes("myanimelist.net")) throw new Error("offline");
+    return routeAll({ "api.github.com": many, "api.listenbrainz.org": lb })(url);
+  }, { items: [prev] }, {});
+  assert.deepEqual(down.items.filter((i) => i.source === "MyAnimeList"), [prev]);
+});

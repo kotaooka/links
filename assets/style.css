@@ -73,6 +73,17 @@ h1 span + span i { color: var(--cyan); animation-delay: 0.12s;
 #activity { display: grid; gap: 24px; }
 .act { --c: var(--cyan); border-left: 2px solid var(--c); padding-left: 16px; }
 .act.music { --c: var(--magenta); }
+.act.read { --c: #ffd23d; }
+.now .gh li:nth-child(n+2) { display: none; }
+.ph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.ph a, .ph img { display: block; }
+.ph img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+.ph a:hover img, .ph a:focus-visible img { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
+.ava { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.burst { position: fixed; pointer-events: none; z-index: 10; }
+.burst i { position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 12px var(--k), 0 0 4px #fff; animation: burst-move 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards, burst-fade 1.2s linear forwards; }
+@keyframes burst-move { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.4); } }
+@keyframes burst-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-left: 2px; }
 .eq i { width: 3px; height: 100%; background: var(--c); border-radius: 1px; transform-origin: bottom; transform: scaleY(0.35); }
 .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
@@ -140,7 +151,6 @@ footer a { display: inline-block; padding: 12px 4px; }
   .o2 { width: 60px; height: 60px; left: auto; right: 8%; bottom: 12%; }
   .o3 { width: 28px; height: 28px; left: 6%; top: 46%; }
   .o1 { width: 150px; height: 150px; border-width: 12px; right: -80px; top: 6%; }
-  .now .gh li:nth-child(n+2) { display: none; }
 }
 
 @media (min-width: 960px) {
@@ -150,7 +160,6 @@ footer a { display: inline-block; padding: 12px 4px; }
   .id h1 { transform: translateZ(50px); }
   .id .bio { transform: translateZ(30px); }
   .id .now { transform: translateZ(15px); }
-  .now .gh li:nth-child(n+3) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

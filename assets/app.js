@@ -18,6 +18,37 @@ async function getJson(url, opts) {
   }
 }
 
+const BURST_COLORS = ["#ff3dcb", "#3df5ff", "#8c7bff", "#ffd23d", "#f2eeff"];
+let taps = [];
+
+function burst(el) {
+  const r = el.getBoundingClientRect();
+  const box = document.createElement("div");
+  box.className = "burst";
+  box.setAttribute("aria-hidden", "true");
+  box.style.left = `${r.left + r.width / 2}px`;
+  box.style.top = `${r.top + r.height / 2}px`;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 + Math.random() * 0.3;
+    const d = 70 + Math.random() * 90;
+    const k = document.createElement("i");
+    k.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--k:${BURST_COLORS[i % BURST_COLORS.length]}`;
+    box.append(k);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 1300);
+}
+
+$(".ava").addEventListener("click", (e) => {
+  if (still.matches) return;
+  const now = performance.now();
+  taps = [...taps.filter((t) => now - t < 2000), now];
+  if (taps.length >= 5) {
+    taps = [];
+    burst(e.currentTarget);
+  }
+});
+
 async function load() {
   const [data, act] = await Promise.all([getJson("data/links.json"), getJson("data/activity.json", { cache: "no-cache" })]);
   const recent = renderActivity(act?.items);

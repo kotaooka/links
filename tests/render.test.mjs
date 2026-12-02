@@ -118,6 +118,31 @@ test("renderActivity ignores cover paths other than data/cover-<digits>.jpg and 
   assert.ok(!gh.includes('class="ds"'));
 });
 
+test("renderActivity puts Recently read between listened and GitHub", () => {
+  const html = renderActivity([
+    { source: "GitHub", action: "Updated", title: "r", url: "https://github.com/x", date: "2026-12-01T12:00:00Z" },
+    { source: "MyAnimeList", action: "Reading ch. 104", title: "Hirayasumi", url: "https://myanimelist.net/manga/137303/Hirayasumi", date: "2026-11-28T08:35:28Z" },
+    { source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/user/kotaooka/", date: "2026-12-01T12:00:00Z" },
+  ], Date.parse("2026-12-02T08:35:28Z"));
+  const order = ["act music", "act read", "act gh"].map((c) => html.indexOf(`class="${c}"`));
+  assert.ok(order.every((i) => i >= 0) && order[0] < order[1] && order[1] < order[2], JSON.stringify(order));
+  assert.ok(html.includes('<div class="act read"><h2>Recently read</h2>'));
+  assert.ok(html.includes("<small>Reading ch. 104 · 4 days ago</small>"));
+});
+
+test("renderGroups shows a group's photos from assets/photos only", () => {
+  const g = [{ title: "Photography", color: "#a99cff", links: [], photos: [
+    { src: "assets/photos/night-1.jpg", alt: "Night street", url: "https://500px.com/photo/1" },
+    { src: "https://evil.example/x.jpg", alt: "bad" },
+    { src: "assets/photos/../x.jpg", alt: "bad2" },
+  ] }];
+  const html = renderGroups(g);
+  assert.ok(html.includes('<ul class="ph">'));
+  assert.ok(html.includes('<a href="https://500px.com/photo/1"><img src="assets/photos/night-1.jpg" alt="Night street" loading="lazy" decoding="async"></a>'));
+  assert.ok(!html.includes("evil") && !html.includes("bad2"));
+  assert.ok(!renderGroups([{ title: "A", color: "#fff", links: [] }]).includes('class="ph"'));
+});
+
 test("renderActivity shows only the lists that have items", () => {
   const html = renderActivity([{ source: "GitHub", action: "Updated", title: "r", url: "https://github.com/x", date: "2026-12-01T12:00:00Z" }]);
   assert.ok(html.includes('class="act gh"') && !html.includes("listened"));
