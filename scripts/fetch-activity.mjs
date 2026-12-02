@@ -26,13 +26,6 @@ export function parseListenBrainz(body, limit = 1) {
     }));
 }
 
-export function merge(lists, limit = 5) {
-  return lists
-    .flat()
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, limit);
-}
-
 async function listenBrainzItems(fetchImpl) {
   const r = await fetchImpl(`https://api.listenbrainz.org/1/user/${LISTENBRAINZ_USER}/listens?count=5`, { headers: { "user-agent": "links-activity" } });
   if (!r.ok) throw new Error(`status ${r.status}`);
@@ -64,7 +57,7 @@ export async function collect(fetchImpl = fetch, previous = { items: [] }) {
     console.warn(`ListenBrainz: ${e.message}. Keeping previous items.`);
     lb = (previous.items || []).filter((i) => i.source === "ListenBrainz");
   }
-  return { items: merge([lb, gh.slice(0, 5 - lb.length)]) };
+  return { items: [...lb, ...gh] };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

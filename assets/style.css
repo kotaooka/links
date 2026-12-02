@@ -70,11 +70,14 @@ h1 span + span i { color: var(--cyan); animation-delay: 0.12s;
 .handle { color: var(--text-muted); margin-top: 6px; opacity: 0; animation: fade 0.8s 0.6s forwards; }
 @keyframes fade { to { opacity: 1; } }
 
-.now { margin-top: 36px; border-left: 2px solid var(--cyan); padding-left: 16px; opacity: 0; animation: fade 0.6s 0.4s forwards; }
-.now h2 { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--cyan); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
-.now h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+.now { margin-top: 36px; opacity: 0; animation: fade 0.6s 0.4s forwards; }
+#activity { display: grid; gap: 24px; }
+.act { --c: var(--cyan); border-left: 2px solid var(--c); padding-left: 16px; }
+.act.music { --c: var(--magenta); }
+.now h2 { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--c); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+.now h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .now a { display: block; padding: 8px 0; min-height: 44px; text-decoration: none; }
-.now a:hover .at { color: var(--cyan); }
+.now a:hover .at { color: var(--c); }
 .now .at { font-weight: 700; overflow-wrap: anywhere; transition: color 0.1s; }
 .now .at { display: block; }
 .now small { display: block; color: var(--text-muted); font-size: 0.8125rem; }
@@ -129,7 +132,7 @@ footer a { display: inline-block; padding: 12px 4px; }
   .o2 { width: 60px; height: 60px; left: auto; right: 8%; bottom: 12%; }
   .o3 { width: 28px; height: 28px; left: 6%; top: 46%; }
   .o1 { width: 150px; height: 150px; border-width: 12px; right: -80px; top: 6%; }
-  .now li:nth-child(n+4) { display: none; }
+  .now .gh li:nth-child(n+2) { display: none; }
 }
 
 @media (min-width: 960px) {

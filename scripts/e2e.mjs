@@ -176,23 +176,29 @@ await check("reduced motion: no sparkles", async () => {
   await page.context().close();
 });
 
-const fiveItems = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `repo${i}`, url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })) }) }));
-const shownItems = (page) => page.locator("#now li").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+const withActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [
+  { source: "ListenBrainz", action: "Listened", title: "Artist — Track", url: "https://listenbrainz.org/user/kotaooka/", date: new Date(Date.now() - 600e3).toISOString() },
+  ...Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `repo${i}`, url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })),
+] }) }));
+const shown = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
 
-await check("phone: Recently shows only the 3 newest, PC shows 5", async () => {
+await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC shows 1 + 5", async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
-  await fiveItems(ctx);
+  await withActivity(ctx);
   const page = await ctx.newPage();
   await page.goto(url);
   await page.waitForSelector("#now li");
-  assert.equal(await shownItems(page), 3);
+  assert.equal(await page.locator("#now .act h2").allInnerTexts().then((t) => t.join("|")), "Listening|GitHub");
+  assert.equal(await shown(page, "#now .music li"), 1);
+  assert.equal(await shown(page, "#now .gh li"), 1);
   await ctx.close();
   const pc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await fiveItems(pc);
+  await withActivity(pc);
   const p2 = await pc.newPage();
   await p2.goto(url);
   await p2.waitForSelector("#now li");
-  assert.equal(await shownItems(p2), 5);
+  assert.equal(await shown(p2, "#now .music li"), 1);
+  assert.equal(await shown(p2, "#now .gh li"), 5);
   await pc.close();
 });
 

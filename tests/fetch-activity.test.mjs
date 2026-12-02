@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseRepos, merge, collect } from "../scripts/fetch-activity.mjs";
+import { parseRepos, collect } from "../scripts/fetch-activity.mjs";
 
 const repos = [
   { name: "old", fork: false, archived: false, private: false, pushed_at: "2026-01-01T00:00:00Z", html_url: "https://github.com/k/old" },
@@ -20,13 +20,6 @@ test("parseRepos skips forks and archived, newest first", () => {
 
 test("parseRepos keeps the 5 newest", () => {
   assert.deepEqual(parseRepos(many).map((r) => r.title), ["r7", "r6", "r5", "r4", "r3"]);
-});
-
-test("merge sorts by date and limits to 5", () => {
-  const items = Array.from({ length: 8 }, (_, i) => ({ date: `2026-01-0${i + 1}T00:00:00Z` }));
-  const m = merge([items]);
-  assert.equal(m.length, 5);
-  assert.equal(m[0].date, "2026-01-08T00:00:00Z");
 });
 
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
@@ -82,13 +75,13 @@ const route = (map) => async (url) => {
 
 const newer = { payload: { listens: [{ listened_at: Math.floor(Date.parse("2026-12-01T00:00:00Z") / 1000), track_metadata: { artist_name: "A", track_name: "B" } }] } };
 
-test("collect puts the last ListenBrainz track with GitHub, 5 in total, newest first, without a key", async () => {
+test("collect returns the last ListenBrainz track and the 5 newest GitHub repos, without a key", async () => {
   const urls = [];
   const f = async (url, opts) => { urls.push([url, opts]); return route({ "api.github.com": many, "api.listenbrainz.org": newer })(url); };
   const { items } = await collect(f, { items: [] }, {});
-  assert.equal(items.length, 5);
-  assert.equal(items[0].source, "ListenBrainz");
-  assert.equal(items.filter((i) => i.source !== "GitHub").length, 1);
+  assert.equal(items.length, 6);
+  assert.equal(items.filter((i) => i.source === "ListenBrainz").length, 1);
+  assert.deepEqual(items.filter((i) => i.source === "GitHub").map((i) => i.title), ["r7", "r6", "r5", "r4", "r3"]);
   const [lbUrl, lbOpts] = urls.find(([u]) => u.includes("listenbrainz"));
   assert.equal(lbUrl, "https://api.listenbrainz.org/1/user/kotaooka/listens?count=5");
   assert.ok(!JSON.stringify(lbOpts).toLowerCase().includes("authorization"));
