@@ -176,6 +176,63 @@ await check("reduced motion: no sparkles", async () => {
   await page.context().close();
 });
 
+const withActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [
+  { source: "ListenBrainz", action: "Listened", title: "Artist — Track", url: "https://listenbrainz.org/user/kotaooka/", date: new Date(Date.now() - 5 * 86400e3).toISOString() },
+  ...Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `repo${i}`, url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })),
+] }) }));
+const shown = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+
+await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC shows 1 + 5", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  await withActivity(ctx);
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector("#now li");
+  assert.equal(await page.locator("#now .act h2").allInnerTexts().then((t) => t.join("|")), "Recently listened|GitHub");
+  assert.equal(await shown(page, "#now .music li"), 1);
+  assert.equal(await shown(page, "#now .gh li"), 1);
+  await ctx.close();
+  const pc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await withActivity(pc);
+  const p2 = await pc.newPage();
+  await p2.goto(url);
+  await p2.waitForSelector("#now li");
+  assert.equal(await shown(p2, "#now .music li"), 1);
+  assert.equal(await shown(p2, "#now .gh li"), 5);
+  await pc.close();
+});
+
+await check("the bio is It's me! and does not change", async () => {
+  const page = await open();
+  assert.equal(await page.locator(".bio").innerText(), "It's me!");
+  await page.waitForTimeout(2500);
+  assert.equal(await page.locator(".bio").innerText(), "It's me!");
+  await page.context().close();
+});
+
+await check("reduced motion: the bio is It's me! from the start", async () => {
+  const page = await open({ reducedMotion: "reduce" });
+  assert.equal(await page.locator(".bio").innerText(), "It's me!");
+  await page.context().close();
+});
+
+await check("Recently listened: the bars always move and stay still under reduced motion", async () => {
+  const run = async (opts) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, ...opts });
+    await withActivity(ctx);
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.waitForSelector("#now .eq i");
+    const r = await page.locator("#now .eq i").evaluateAll((els) => els.map((el) => el.getAnimations().some((a) => a.playState === "running")));
+    await ctx.close();
+    return r;
+  };
+  const moving = await run({});
+  assert.ok(moving.length === 3 && moving.every(Boolean), JSON.stringify(moving));
+  const calm = await run({ reducedMotion: "reduce" });
+  assert.ok(calm.every((x) => !x), JSON.stringify(calm));
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));

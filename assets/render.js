@@ -52,11 +52,13 @@ export function timeAgo(iso, now = Date.now()) {
 
 export function renderActivity(items, now = Date.now()) {
   if (!Array.isArray(items) || items.length === 0) return "";
-  return items
-    .slice(0, 5)
-    .map(
-      (a) =>
-        `<li><a href="${esc(safeUrl(a.url))}"><span class="at">${esc(a.title)}</span><small>${esc(a.source)} · ${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></a></li>`
-    )
-    .join("");
+  const li = (a) =>
+    `<li><a href="${esc(safeUrl(a.url))}"><span class="at">${esc(a.title)}</span><small>${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></a></li>`;
+  const block = (cls, title, list) =>
+    list.length ? `<div class="act ${cls}"><h2>${title}</h2><ul>${list.map(li).join("")}</ul></div>` : "";
+  const track = items.filter((a) => a.source === "ListenBrainz").slice(0, 1);
+  return (
+    block("music", `Recently listened<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`, track) +
+    block("gh", "GitHub", items.filter((a) => a.source === "GitHub").slice(0, 5))
+  );
 }

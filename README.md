@@ -8,7 +8,7 @@ Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開し�
 
 - ぼかした光が流れる背景、ネオンの光をまとって漂うリングと球、瞬く光の粒（スマホでも動く）
 - PC では、プロフィールがカーソルの方へ傾き、リンクのカードがカーソルの位置で傾いて手前に浮く
-- 「Recently」に GitHub の新着を最大 5 件表示する（毎日自動更新）
+- プロフィールの下に「Recently listened」（ListenBrainz で最後に聴いた 1 曲）と「GitHub」（新着を最大 5 件。スマホでは 1 件）を分けて表示する（毎日自動更新）。「Recently listened」の横で音のバーが動く
 - Android では、スマホを傾けると背景と浮かぶ形が傾きに合わせて動く
 - OS の「視差効果を減らす」「アニメーションを削除」の設定では動きを止める
 - 外部へは接続しない（書体・アイコン・アバターはすべて同梱）
@@ -30,7 +30,8 @@ Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開し�
 `.github/workflows/deploy.yml` が毎日（日本時間 6:23）と main への push のたびに `scripts/fetch-activity.mjs` を実行する。
 
 - GitHub：公開リポジトリのうち最近 push したもの 5 件（フォークとアーカイブは除く）
-- 取得に失敗したときは前回（公開中のページ）の内容を残す。全部無いときは欄ごと隠す
+- ListenBrainz（利用者 `kotaooka`）：最後に聴いた 1 曲。Last.fm の再生記録を ListenBrainz に取り込む設定にしてある
+- 取得に失敗したとき・再生記録が無いときは、そのサービスの前回（公開中のページ）の内容を残す。全部無いときは欄ごと隠す
 - 取得した内容は公開するファイルにだけ書き、リポジトリにはコミットしない
 - 鍵（API キー）は要らない
 
@@ -69,7 +70,7 @@ node scripts/e2e.mjs http://localhost:8000/index.html
 ## 外部への送信
 
 - 閲覧者のブラウザ：このサイト以外へは接続しない
-- GitHub Actions：毎日 api.github.com に接続して、公開されている情報を取得する
+- GitHub Actions：毎日 api.github.com と api.listenbrainz.orgに接続して、公開されている情報を取得する
 
 ## ライセンス
 
