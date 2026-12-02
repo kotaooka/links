@@ -150,6 +150,7 @@ footer a { display: inline-block; padding: 12px 4px; }
   .id h1 { transform: translateZ(50px); }
   .id .bio { transform: translateZ(30px); }
   .id .now { transform: translateZ(15px); }
+  .now .gh li:nth-child(n+3) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
