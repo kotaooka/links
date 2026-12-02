@@ -8,7 +8,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 - 本人は、リンクの追加・変更を 1 つのファイルの編集だけで行う
 
 ## 機能（初版）
-1. プロフィールの表示：アバター、名前「Kota Ooka」、一言「It's me!」、`@kotaooka — Tech · Music · Film · Photo`
+1. プロフィールの表示：アバター、名前「Kota Ooka」、一言「It's me!」
 2. カテゴリーごとのリンク（下表）。リンクの中身は `data/links.json` の 1 か所に書く
 3. 最近の活動：「Listening」に ListenBrainz で最後に聴いた 1 曲、「GitHub」に GitHub の新着を最大 5 件（スマホなど 1 列の配置では 1 件）、欄を分けて表示する（YouTube は表示しない）。GitHub Actions が毎日取得して、公開する `data/activity.json` に書き込む。取得に失敗した日は前回（公開中）のデータを残し、データが無いときは欄ごと隠す
 4. 動き（デザイン案 A「オーロラ」立体版）
