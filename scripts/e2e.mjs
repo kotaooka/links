@@ -202,6 +202,43 @@ await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC 
   await pc.close();
 });
 
+await check("the bio starts as the question and turns into It's me!", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector(".bio .fx");
+  const first = await page.locator(".bio .fx").innerText();
+  assert.equal(first, "Who's your bias?");
+  assert.equal(await page.locator(".bio .sr").textContent(), "It's me!");
+  await page.waitForFunction(() => document.querySelector(".bio .fx").textContent === "It's me!", null, { timeout: 6000 });
+  const h = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.equal(h, 375);
+  await ctx.close();
+});
+
+await check("reduced motion: the bio is It's me! from the start", async () => {
+  const page = await open({ reducedMotion: "reduce" });
+  assert.equal(await page.locator(".bio").innerText(), "It's me!");
+  await page.context().close();
+});
+
+await check("Listening: the bars move for a recent track and stay still under reduced motion", async () => {
+  const run = async (opts) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, ...opts });
+    await withActivity(ctx);
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.waitForSelector("#now .eq i");
+    const r = await page.locator("#now .eq i").evaluateAll((els) => els.map((el) => el.getAnimations().some((a) => a.playState === "running")));
+    await ctx.close();
+    return r;
+  };
+  const moving = await run({});
+  assert.ok(moving.length === 3 && moving.every(Boolean), JSON.stringify(moving));
+  const calm = await run({ reducedMotion: "reduce" });
+  assert.ok(calm.every((x) => !x), JSON.stringify(calm));
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));

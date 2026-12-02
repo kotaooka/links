@@ -56,8 +56,10 @@ export function renderActivity(items, now = Date.now()) {
     `<li><a href="${esc(safeUrl(a.url))}"><span class="at">${esc(a.title)}</span><small>${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></a></li>`;
   const block = (cls, title, list) =>
     list.length ? `<div class="act ${cls}"><h2>${title}</h2><ul>${list.map(li).join("")}</ul></div>` : "";
+  const track = items.filter((a) => a.source === "ListenBrainz").slice(0, 1);
+  const live = track.length && now - Date.parse(track[0].date) < 3600e3 ? " live" : "";
   return (
-    block("music", "Listening", items.filter((a) => a.source === "ListenBrainz").slice(0, 1)) +
+    block(`music${live}`, `Listening<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`, track) +
     block("gh", "GitHub", items.filter((a) => a.source === "GitHub").slice(0, 5))
   );
 }
