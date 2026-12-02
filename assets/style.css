@@ -46,7 +46,9 @@ main {
   max-width: 1160px; min-height: 100vh; margin: 0 auto; padding: 48px 20px 40px; align-content: start;
   perspective: 1400px;
   transform-style: preserve-3d;
+  pointer-events: none;
 }
+main > * { pointer-events: auto; }
 
 /* identity */
 .id { transform-style: preserve-3d; }
