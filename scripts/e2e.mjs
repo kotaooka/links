@@ -47,8 +47,18 @@ await check("PC: the profile tilts toward the cursor", async () => {
   await page.context().close();
 });
 
+const fullActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [
+  { source: "ListenBrainz", action: "Listened", title: "A long artist name — A fairly long track title (Live Session)", url: "https://listenbrainz.org/user/kotaooka/", date: new Date().toISOString(), image: "data/cover-1.jpg" },
+  ...Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `a-repository-name-${i}`, desc: "A description that is long enough to wrap onto a second line on the PC layout of the page", url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })),
+] }) }));
+
 await check("PC: profile stays put and background stays screen-sized on scroll", async () => {
-  const page = await open({ viewport: { width: 1280, height: 700 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 } });
+  await fullActivity(ctx);
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector("#now li");
+  await page.waitForTimeout(1600);
   const before = await page.locator("#id").evaluate((el) => el.getBoundingClientRect().top);
   await page.mouse.wheel(0, 400);
   await page.waitForTimeout(400);
@@ -182,7 +192,7 @@ const withActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfil
 ] }) }));
 const shown = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
 
-await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC shows 1 + 5", async () => {
+await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC shows 1 + 2", async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
   await withActivity(ctx);
   const page = await ctx.newPage();
@@ -198,7 +208,7 @@ await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC 
   await p2.goto(url);
   await p2.waitForSelector("#now li");
   assert.equal(await shown(p2, "#now .music li"), 1);
-  assert.equal(await shown(p2, "#now .gh li"), 5);
+  assert.equal(await shown(p2, "#now .gh li"), 2);
   await pc.close();
 });
 

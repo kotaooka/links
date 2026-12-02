@@ -10,7 +10,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 ## 機能（初版）
 1. プロフィールの表示：アバター、名前「Kota Ooka」、一言「It's me!」
 2. カテゴリーごとのリンク（下表）。リンクの中身は `data/links.json` の 1 か所に書く
-3. 最近の活動：「Recently listened」（横で音のバーが動く）に ListenBrainz で最後に聴いた 1 曲とジャケット画像、「GitHub」に GitHub の新着を最大 5 件と説明文（スマホなど 1 列の配置では 1 件）、欄を分けて表示する（YouTube は表示しない）。GitHub Actions が 3 時間ごとに取得して、公開する `data/activity.json` に書き込む。取得に失敗した日は前回（公開中）のデータを残し、データが無いときは欄ごと隠す
+3. 最近の活動：「Recently listened」（横で音のバーが動く）に ListenBrainz で最後に聴いた 1 曲とジャケット画像、「GitHub」に GitHub の新着を説明文つきで PC は 2 件（スマホなど 1 列の配置では 1 件）、欄を分けて表示する（YouTube は表示しない）。GitHub Actions が 3 時間ごとに取得して、公開する `data/activity.json` に書き込む。取得に失敗した日は前回（公開中）のデータを残し、データが無いときは欄ごと隠す
 4. 動き（デザイン案 A「オーロラ」立体版）
    - 背景：ぼかした光がゆっくり流れ、カーソルに少し寄る。浮いた球やリングが奥行きごとにずれる
    - 読み込み時：名前が下からせり上がり、リンクが順に入る
