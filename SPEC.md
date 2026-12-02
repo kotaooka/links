@@ -10,7 +10,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 ## 機能（初版）
 1. プロフィールの表示：アバター、名前「Kota Ooka」、一言「I'm your bias!」、`@kotaooka — Tech · Music · Film · Photo`
 2. カテゴリーごとのリンク（下表）。リンクの中身は `data/links.json` の 1 か所に書く
-3. 最近の活動：GitHub と YouTube の新着を最大 5 件表示する。GitHub Actions が毎日取得して、公開する `data/activity.json` に書き込む。取得に失敗した日は前回（公開中）のデータを残し、データが無いときは欄ごと隠す
+3. 最近の活動：GitHub の新着を最大 5 件表示する（YouTube は表示しない）。GitHub Actions が毎日取得して、公開する `data/activity.json` に書き込む。取得に失敗した日は前回（公開中）のデータを残し、データが無いときは欄ごと隠す
 4. 動き（デザイン案 A「オーロラ」立体版）
    - 背景：ぼかした光がゆっくり流れ、カーソルに少し寄る。浮いた球やリングが奥行きごとにずれる
    - 読み込み時：名前が下からせり上がり、リンクが順に入る
@@ -33,7 +33,7 @@ eWRC と Rally の表記は載せない。
 ## 初版でやらないこと
 - 日本語表示・言語の切り替え（英語のみ）
 - アクセス解析
-- Last.fm の再生履歴など、GitHub と YouTube 以外の活動の自動取得
+- Last.fm の再生履歴や YouTube の新着など、GitHub 以外の活動の自動取得
 - 独自ドメイン
 - ライトテーマ（ダーク×ネオンの 1 つだけ。OS の設定がライトでもダークで表示する）
 
@@ -66,12 +66,12 @@ eWRC と Rally の表記は載せない。
 | Three.js で本物の 3D | 奥行きはさらに出るが、読み込みが重く（数百 KB）、スマホの電池を使う |
 
 - 公開：GitHub Actions で GitHub Pages に配置
-- 活動の取得：毎日 1 回の Actions（GitHub の公開 API と YouTube のチャンネル RSS。どちらも鍵は要らない）
+- 活動の取得：毎日 1 回の Actions（GitHub の公開 API。鍵は要らない）
 - リリース：`VERSION` ファイルの番号を上げて main にマージすると、Actions がタグと Release を作る
 
 ## 外部への送信
 - 閲覧者のブラウザ：このサイト以外へは接続しない（書体・アイコン・アバター・活動データはすべて同梱）
-- Actions は毎日 api.github.com と www.youtube.com に接続して公開情報を取得する
+- Actions は毎日 api.github.com に接続して公開情報を取得する
 
 ## 完了の条件と確かめ方
 | 条件 | 確かめ方 |
@@ -87,7 +87,6 @@ eWRC と Rally の表記は載せない。
 
 ## 置いた仮定
 - リポジトリ名 `links`、公開、MIT ライセンス
-- YouTube の活動は @kotaooka のチャンネルの最新動画
 - GitHub の活動は、公開リポジトリへの最近の push と Release
 
 ## 未決事項

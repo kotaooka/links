@@ -8,7 +8,7 @@ Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開し�
 
 - ぼかした光がゆっくり流れる背景、浮かぶ球とリング
 - PC では、プロフィールがカーソルの方へ傾き、リンクのカードがカーソルの位置で傾いて手前に浮く
-- 「Recently」に GitHub と YouTube の新着を最大 5 件表示する（毎日自動更新）
+- 「Recently」に GitHub の新着を最大 5 件表示する（毎日自動更新）
 - OS の「視差効果を減らす」設定では動きを止める
 - 外部へは接続しない（書体・アイコン・アバターはすべて同梱）
 
@@ -28,9 +28,8 @@ Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開し�
 
 `.github/workflows/deploy.yml` が毎日（日本時間 6:23）と main への push のたびに `scripts/fetch-activity.mjs` を実行する。
 
-- GitHub：公開リポジトリのうち最近 push したもの 3 件（フォークとアーカイブは除く）
-- YouTube：チャンネルの最新動画 2 件（RSS）
-- 取得に失敗したサービスは前回（公開中のページ）の内容を残す。全部無いときは欄ごと隠す
+- GitHub：公開リポジトリのうち最近 push したもの 5 件（フォークとアーカイブは除く）
+- 取得に失敗したときは前回（公開中のページ）の内容を残す。全部無いときは欄ごと隠す
 - 取得した内容は公開するファイルにだけ書き、リポジトリにはコミットしない
 - 鍵（API キー）は要らない
 
@@ -69,7 +68,7 @@ node scripts/e2e.mjs http://localhost:8000/index.html
 ## 外部への送信
 
 - 閲覧者のブラウザ：このサイト以外へは接続しない
-- GitHub Actions：毎日 api.github.com と www.youtube.com に接続して、公開されている情報を取得する
+- GitHub Actions：毎日 api.github.com に接続して、公開されている情報を取得する
 
 ## ライセンス
 
