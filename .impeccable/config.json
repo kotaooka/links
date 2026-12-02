@@ -1,0 +1,18 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "assets/style.css",
+          "index.html"
+        ],
+        "createdAt": "2026-12-02T03:25:11.587Z",
+        "reason": "user confirmed: chose the dark x neon look and asked to add glow (光彩) to the background shapes, avatar and name"
+      }
+    ]
+  }
+}
