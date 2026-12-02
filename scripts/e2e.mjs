@@ -97,6 +97,65 @@ await check("phone: no tilt on touch", async () => {
   await ctx.close();
 });
 
+const phone = async (opts = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, ...opts });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector("a.lk");
+  await page.waitForTimeout(800);
+  return page;
+};
+
+const auroraPixels = (page) => page.evaluate(() => {
+  const c = document.querySelector("#aurora");
+  return [...c.getContext("2d").getImageData(0, 0, c.width, c.height).data].filter((_, i) => i % 97 === 0);
+});
+const diff = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
+
+await check("phone: the background visibly moves within 2 seconds", async () => {
+  const page = await phone();
+  const a = await auroraPixels(page);
+  await page.waitForTimeout(2000);
+  const d = diff(a, await auroraPixels(page));
+  assert.ok(d > 5, `average change ${d.toFixed(2)}`);
+  await page.context().close();
+});
+
+await check("phone: the shapes float and are visible", async () => {
+  const page = await phone();
+  for (const s of [".o1", ".o2", ".o3"]) {
+    const r = await page.locator(s).evaluate((el) => ({
+      shown: getComputedStyle(el).display !== "none",
+      running: el.getAnimations().some((a) => a.playState === "running"),
+    }));
+    assert.ok(r.shown && r.running, `${s} ${JSON.stringify(r)}`);
+  }
+  await page.context().close();
+});
+
+await check("phone: tilting the device moves the scene", async () => {
+  const page = await phone();
+  await page.evaluate(() => {
+    const e = new Event("deviceorientation");
+    Object.assign(e, { beta: 75, gamma: 25 });
+    dispatchEvent(e);
+  });
+  await page.waitForTimeout(800);
+  const px = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--px")));
+  assert.ok(px > 0.1, `--px ${px}`);
+  await page.context().close();
+});
+
+await check("reduced motion: background and shapes stay still", async () => {
+  const page = await phone({ reducedMotion: "reduce" });
+  const a = await auroraPixels(page);
+  await page.waitForTimeout(1500);
+  assert.equal(diff(a, await auroraPixels(page)), 0);
+  const running = await page.locator(".o1").evaluate((el) => el.getAnimations().filter((a) => a.playState === "running").length);
+  assert.equal(running, 0);
+  await page.context().close();
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));

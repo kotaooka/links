@@ -59,6 +59,13 @@ addEventListener("pointermove", (e) => {
   ty = e.clientY / innerHeight - 0.5;
   if (!raf) raf = requestAnimationFrame(follow);
 }, { passive: true });
+addEventListener("deviceorientation", (e) => {
+  if (still.matches || finePointer.matches || e.beta == null || e.gamma == null) return;
+  const clamp = (v) => Math.max(-0.5, Math.min(0.5, v));
+  tx = clamp(e.gamma / 50);
+  ty = clamp((e.beta - 55) / 50);
+  if (!raf) raf = requestAnimationFrame(follow);
+});
 function follow() {
   cx += (tx - cx) * 0.08;
   cy += (ty - cy) * 0.08;
@@ -80,10 +87,11 @@ function aurora() {
     x.fillRect(0, 0, W, H);
     x.filter = "blur(26px)";
     blobs.forEach(([col, bx, by], i) => {
-      const k = t / 9000 + i * 1.7;
-      const px = (bx + Math.sin(k) * 0.18 + cx * 0.15) * W;
-      const py = (by + Math.cos(k * 1.3) * 0.15 + cy * 0.15) * H;
-      const g = x.createRadialGradient(px, py, 0, px, py, Math.max(W, H) * 0.38);
+      const k = t / 3200 + i * 1.7;
+      const px = (bx + Math.sin(k) * 0.24 + cx * 0.3) * W;
+      const py = (by + Math.cos(k * 1.3) * 0.2 + cy * 0.3) * H;
+      const rad = Math.max(W, H) * (0.36 + Math.sin(k * 0.7) * 0.06);
+      const g = x.createRadialGradient(px, py, 0, px, py, rad);
       g.addColorStop(0, col + "99");
       g.addColorStop(1, col + "00");
       x.fillStyle = g;
