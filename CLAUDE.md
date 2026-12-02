@@ -3,7 +3,7 @@
 Kota Ooka のリンク集（GitHub Pages）。素の HTML/CSS/JS でビルドは無い。仕様は SPEC.md、使い方は README.md。
 
 - `index.html` / `assets/style.css` / `assets/app.js`（動き）/ `assets/render.js`（表示の組み立て。テスト対象）
-- `data/links.json`：リンク。`data/activity.json`：Actions が毎日書く
+- `data/links.json`：リンク。`data/activity.json`：Actions が公開のたびに取得して書く（リポジトリの値は初期値）
 - `scripts/fetch-activity.mjs`：活動の取得。`scripts/e2e.mjs`：ブラウザでの動作確認。`scripts/check-web.mjs`：表示の検査
 
 ## 作業ルール
@@ -27,6 +27,6 @@ Kota Ooka のリンク集（GitHub Pages）。素の HTML/CSS/JS でビルドは
 - Git Bash から heredoc で複雑なコマンドを送ると安全確認で止まることがある。スクリプトはファイルに書いてから実行する。
 
 ## リリース・公開
-- main への push と毎日 21:23 UTC に `deploy.yml` が活動を取得してコミットし、Pages に公開する。main は Actions のコミットで進むので、作業前に `git pull` する。
+- main への push と毎日 21:23 UTC に `deploy.yml` が活動を取得して Pages に公開する。取得の失敗に備えて、公開中の `data/activity.json` を前回の値として使う。リポジトリにはコミットしない。
 - `version.js` を上げた PR を main にマージすると `release.yml` が Release を作る。Claude はタグを作らない。
 - Secrets は不要。

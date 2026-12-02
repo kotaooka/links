@@ -11,7 +11,7 @@ export function safeUrl(u) {
 }
 
 export function iconHtml(link, base = "assets/icons/") {
-  if (link.icon) return `<span class="ic"><span class="glyph" style="--src:url('${base}${esc(link.icon)}.svg')"></span></span>`;
+  if (link.icon && /^[a-z0-9-]+$/.test(link.icon)) return `<span class="ic"><span class="glyph" style="--src:url('${base}${esc(link.icon)}.svg')"></span></span>`;
   return `<span class="ic"><span class="letter">${esc(link.glyph || link.label?.[0] || "")}</span></span>`;
 }
 

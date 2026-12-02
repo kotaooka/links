@@ -42,7 +42,11 @@ export async function collect(fetchImpl = fetch, previous = { items: [] }) {
   let gh, yt;
   try {
     const r = await fetchImpl(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=30`, {
-      headers: { accept: "application/vnd.github+json", "user-agent": "links-activity" },
+      headers: {
+        accept: "application/vnd.github+json",
+        "user-agent": "links-activity",
+        ...(process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
+      },
     });
     if (!r.ok) throw new Error(`GitHub ${r.status}`);
     gh = parseRepos(await r.json());

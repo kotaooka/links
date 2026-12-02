@@ -76,3 +76,9 @@ test("renderActivity: empty hides, max 5", () => {
   const items = Array.from({ length: 7 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `r${i}`, url: "https://github.com/x", date: "2026-12-01T00:00:00Z" }));
   assert.equal((renderActivity(items).match(/<li>/g) || []).length, 5);
 });
+
+test("icon names outside [a-z0-9-] fall back to a letter", () => {
+  const html = renderGroups([{ title: "A", color: "#fff", links: [{ label: "Bad", sub: "", url: "https://a.example/", icon: "x') ;}" }] }]);
+  assert.ok(!html.includes("--src"));
+  assert.ok(html.includes('class="letter">B<'));
+});

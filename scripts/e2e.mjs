@@ -47,6 +47,22 @@ await check("PC: the profile tilts toward the cursor", async () => {
   await page.context().close();
 });
 
+await check("PC: profile stays put and background stays screen-sized on scroll", async () => {
+  const page = await open({ viewport: { width: 1280, height: 700 } });
+  const before = await page.locator("#id").evaluate((el) => el.getBoundingClientRect().top);
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => ({
+    id: document.querySelector("#id").getBoundingClientRect().top,
+    bg: document.querySelector("#aurora").getBoundingClientRect(),
+    h: innerHeight,
+  }));
+  assert.ok(Math.abs(r.id - before) < 2, `profile moved ${before} -> ${r.id}`);
+  assert.equal(Math.round(r.bg.top), 0);
+  assert.equal(Math.round(r.bg.height), r.h);
+  await page.context().close();
+});
+
 await check("reduced motion: nothing tilts", async () => {
   const page = await open({ reducedMotion: "reduce" });
   const card = page.locator("a.lk").nth(2);

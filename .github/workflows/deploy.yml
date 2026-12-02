@@ -8,9 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
@@ -27,17 +25,12 @@ jobs:
           node-version: 22
       - name: Unit tests
         run: node --test
+      - name: Start from the live activity
+        run: curl -sf https://kotaooka.github.io/links/data/activity.json -o /tmp/live.json && node -e "JSON.parse(require('fs').readFileSync('/tmp/live.json','utf8'))" && cp /tmp/live.json data/activity.json || echo "Using the committed activity.json"
       - name: Fetch recent activity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/fetch-activity.mjs data/activity.json
-      - name: Commit activity if changed
-        run: |
-          if ! git diff --quiet -- data/activity.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-            git add data/activity.json
-            git commit -m "Update recent activity"
-            git push
-          fi
       - name: Collect site files
         run: |
           mkdir -p _site
@@ -51,6 +44,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

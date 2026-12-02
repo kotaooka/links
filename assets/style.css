@@ -21,7 +21,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { overflow-x: clip; background: var(--bg); color: var(--text); font: 400 1rem/1.5 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
-body { min-height: 100vh; perspective: 1400px; overflow-x: hidden; }
+body { min-height: 100vh; }
 a { color: inherit; }
 ul { list-style: none; padding: 0; }
 
@@ -40,6 +40,7 @@ main {
   position: relative; z-index: 2;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px;
   max-width: 1160px; min-height: 100vh; margin: 0 auto; padding: 48px 20px 40px; align-content: start;
+  perspective: 1400px;
   transform-style: preserve-3d;
 }
 
