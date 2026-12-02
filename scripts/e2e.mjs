@@ -176,6 +176,26 @@ await check("reduced motion: no sparkles", async () => {
   await page.context().close();
 });
 
+const fiveItems = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `repo${i}`, url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })) }) }));
+const shownItems = (page) => page.locator("#now li").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+
+await check("phone: Recently shows only the 3 newest, PC shows 5", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  await fiveItems(ctx);
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector("#now li");
+  assert.equal(await shownItems(page), 3);
+  await ctx.close();
+  const pc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await fiveItems(pc);
+  const p2 = await pc.newPage();
+  await p2.goto(url);
+  await p2.waitForSelector("#now li");
+  assert.equal(await shownItems(p2), 5);
+  await pc.close();
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));
