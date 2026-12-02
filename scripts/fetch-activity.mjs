@@ -2,32 +2,13 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 export const GITHUB_USER = "kotaooka";
-export const YOUTUBE_CHANNEL = "UCP9wrnf0dNJjUoFkfkK1DSA";
 
-export function parseRepos(repos, limit = 3) {
+export function parseRepos(repos, limit = 5) {
   return repos
     .filter((r) => !r.fork && !r.archived && !r.private)
     .sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))
     .slice(0, limit)
     .map((r) => ({ source: "GitHub", action: "Updated", title: r.name, url: r.html_url, date: r.pushed_at }));
-}
-
-const unxml = (s) =>
-  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-
-export function parseYouTube(xml, limit = 2) {
-  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
-  return entries
-    .map((e) => ({
-      source: "YouTube",
-      action: "Uploaded",
-      title: unxml((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "").trim(),
-      url: (e.match(/<link rel="alternate" href="([^"]+)"/) || [])[1] || "",
-      date: (e.match(/<published>([^<]+)<\/published>/) || [])[1] || "",
-    }))
-    .filter((v) => v.title && v.url.startsWith("https://www.youtube.com/") && !Number.isNaN(Date.parse(v.date)))
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, limit);
 }
 
 export function merge(lists, limit = 5) {
@@ -38,8 +19,7 @@ export function merge(lists, limit = 5) {
 }
 
 export async function collect(fetchImpl = fetch, previous = { items: [] }) {
-  const prevBySource = (src) => (previous.items || []).filter((i) => i.source === src);
-  let gh, yt;
+  let gh;
   try {
     const r = await fetchImpl(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=30`, {
       headers: {
@@ -52,17 +32,9 @@ export async function collect(fetchImpl = fetch, previous = { items: [] }) {
     gh = parseRepos(await r.json());
   } catch (e) {
     console.warn(`GitHub: ${e.message}. Keeping previous items.`);
-    gh = prevBySource("GitHub");
+    gh = (previous.items || []).filter((i) => i.source === "GitHub");
   }
-  try {
-    const r = await fetchImpl(`https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL}`);
-    if (!r.ok) throw new Error(`YouTube ${r.status}`);
-    yt = parseYouTube(await r.text());
-  } catch (e) {
-    console.warn(`YouTube: ${e.message}. Keeping previous items.`);
-    yt = prevBySource("YouTube");
-  }
-  return { items: merge([gh, yt]) };
+  return { items: merge([gh]) };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
