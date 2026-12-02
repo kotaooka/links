@@ -25,7 +25,14 @@ export function renderGroups(groups, base = "assets/icons/") {
             `<li><a class="lk" href="${esc(safeUrl(l.url))}" style="--d:${n++}">${iconHtml(l, base)}<span class="t">${esc(l.label)}<small>${esc(l.sub)}</small></span><span class="ar" aria-hidden="true"></span></a></li>`
         )
         .join("");
-      return `<section class="grp" style="--c:${esc(g.color)}"><h2><span class="bar" aria-hidden="true"></span>${esc(g.title)}</h2><ul>${items}</ul></section>`;
+      const photos = (g.photos || [])
+        .filter((p) => /^assets\/photos\/[a-z0-9-]+\.(jpg|webp)$/.test(p.src || ""))
+        .map((p) => {
+          const img = `<img src="${p.src}" alt="${esc(p.alt)}" loading="lazy" decoding="async">`;
+          return `<li>${p.url ? `<a href="${esc(safeUrl(p.url))}">${img}</a>` : img}</li>`;
+        })
+        .join("");
+      return `<section class="grp" style="--c:${esc(g.color)}"><h2><span class="bar" aria-hidden="true"></span>${esc(g.title)}</h2><ul>${items}</ul>${photos ? `<ul class="ph">${photos}</ul>` : ""}</section>`;
     })
     .join("");
 }
@@ -63,6 +70,7 @@ export function renderActivity(items, now = Date.now()) {
   const track = items.filter((a) => a.source === "ListenBrainz").slice(0, 1);
   return (
     block("music", `Recently listened<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>`, track) +
+    block("read", "Recently read", items.filter((a) => a.source === "MyAnimeList").slice(0, 1)) +
     block("gh", "GitHub", items.filter((a) => a.source === "GitHub").slice(0, 5))
   );
 }

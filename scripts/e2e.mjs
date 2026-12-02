@@ -49,6 +49,7 @@ await check("PC: the profile tilts toward the cursor", async () => {
 
 const fullActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [
   { source: "ListenBrainz", action: "Listened", title: "A long artist name — A fairly long track title (Live Session)", url: "https://listenbrainz.org/user/kotaooka/", date: new Date().toISOString(), image: "data/cover-1.jpg" },
+  { source: "MyAnimeList", action: "Reading ch. 104", title: "A manga with a reasonably long English title", url: "https://myanimelist.net/manga/1/X", date: new Date().toISOString() },
   ...Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `a-repository-name-${i}`, desc: "A description that is long enough to wrap onto a second line on the PC layout of the page", url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })),
 ] }) }));
 
@@ -192,7 +193,7 @@ const withActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfil
 ] }) }));
 const shown = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
 
-await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC shows 1 + 2", async () => {
+await check("Recently: the track and GitHub are separate; phone and PC show 1 + 1", async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
   await withActivity(ctx);
   const page = await ctx.newPage();
@@ -208,7 +209,7 @@ await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC 
   await p2.goto(url);
   await p2.waitForSelector("#now li");
   assert.equal(await shown(p2, "#now .music li"), 1);
-  assert.equal(await shown(p2, "#now .gh li"), 2);
+  assert.equal(await shown(p2, "#now .gh li"), 1);
   await pc.close();
 });
 
@@ -261,6 +262,32 @@ await check("Recently listened shows the cover, GitHub shows the description", a
   assert.equal(await page.locator("#now .gh .ds").innerText(), "My link page");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
   await ctx.close();
+});
+
+await check("easter egg: tapping the avatar 5 times bursts sparks, not under reduced motion", async () => {
+  const tap = async (opts) => {
+    const page = await open(opts);
+    for (let i = 0; i < 5; i++) await page.locator(".ava").click({ delay: 20 });
+    await page.waitForTimeout(100);
+    const n = await page.locator(".burst i").count();
+    await page.waitForTimeout(1600);
+    const left = await page.locator(".burst").count();
+    await page.context().close();
+    return [n, left];
+  };
+  const [n, left] = await tap();
+  assert.ok(n >= 12, `sparks ${n}`);
+  assert.equal(left, 0);
+  const [calm] = await tap({ reducedMotion: "reduce" });
+  assert.equal(calm, 0);
+});
+
+await check("easter egg: 4 taps do nothing", async () => {
+  const page = await open();
+  for (let i = 0; i < 4; i++) await page.locator(".ava").click({ delay: 20 });
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator(".burst").count(), 0);
+  await page.context().close();
 });
 
 await check("missing activity hides the section", async () => {

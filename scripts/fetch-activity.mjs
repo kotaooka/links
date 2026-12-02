@@ -44,6 +44,46 @@ async function listenBrainzItems(fetchImpl) {
   return items;
 }
 
+export const MAL_USER = "kotaooka";
+const XML_ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const decodeXml = (t) =>
+  String(t || "")
+    .replace(/^<!\[CDATA\[([\s\S]*)\]\]>$/, "$1")
+    .replace(/&(amp|lt|gt|quot|apos);/g, (_, k) => XML_ENT[k])
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .trim();
+const tag = (block, name) => {
+  const open = `<${name}>`;
+  const i = block.indexOf(open);
+  const j = block.indexOf(`</${name}>`, i);
+  return i < 0 || j < 0 ? "" : decodeXml(block.slice(i + open.length, j));
+};
+
+export function parseMal(xml, limit = 1) {
+  const items = String(xml || "").match(/<item>[\s\S]*?<\/item>/g) || [];
+  return items
+    .map((block) => {
+      const url = tag(block, "link");
+      const date = Date.parse(tag(block, "pubDate"));
+      const title = tag(block, "title").replace(/ - Manga$/, "");
+      const m = tag(block, "description").match(/^(.+?) - (\d+) of/);
+      const status = m ? m[1].trim() : tag(block, "description").split(" - ")[0].trim();
+      const ch = m && Number(m[2]) > 0 ? ` ch. ${m[2]}` : "";
+      if (!/^https:\/\/myanimelist\.net\/manga\/\d+\//.test(url) || !title || Number.isNaN(date)) return null;
+      return { source: "MyAnimeList", action: `${status}${ch}`, title, url, date: new Date(date).toISOString() };
+    })
+    .filter(Boolean)
+    .slice(0, limit);
+}
+
+async function malItems(fetchImpl) {
+  const r = await fetchImpl(`https://myanimelist.net/rss.php?type=rm&u=${MAL_USER}`, { headers: { "user-agent": "Mozilla/5.0 (links-activity)" } });
+  if (!r.ok) throw new Error(`status ${r.status}`);
+  const items = parseMal(await r.text());
+  if (items.length === 0) throw new Error("no manga");
+  return items;
+}
+
 const MAX_COVER = 300 * 1024;
 
 async function attachCover(fetchImpl, item, saveImage) {
@@ -87,7 +127,14 @@ export async function collect(fetchImpl = fetch, previous = { items: [] }, { sav
     console.warn(`ListenBrainz: ${e.message}. Keeping previous items.`);
     lb = (previous.items || []).filter((i) => i.source === "ListenBrainz").map(({ image, ...rest }) => rest);
   }
-  return { items: [...lb, ...gh] };
+  let mal;
+  try {
+    mal = await malItems(fetchImpl);
+  } catch (e) {
+    console.warn(`MyAnimeList: ${e.message}. Keeping previous items.`);
+    mal = (previous.items || []).filter((i) => i.source === "MyAnimeList");
+  }
+  return { items: [...lb, ...mal, ...gh] };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
