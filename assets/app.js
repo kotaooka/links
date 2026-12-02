@@ -18,39 +18,6 @@ async function getJson(url, opts) {
   }
 }
 
-const QUESTION = "Who's your bias?";
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ?!#*+";
-
-function morphBio() {
-  const bio = $(".bio");
-  const answer = bio.textContent.trim();
-  if (still.matches) return;
-  bio.innerHTML = `<span class="sr"></span><span class="fx" aria-hidden="true"></span>`;
-  bio.querySelector(".sr").textContent = answer;
-  const fx = bio.querySelector(".fx");
-  fx.textContent = QUESTION;
-  setTimeout(() => {
-    const start = performance.now();
-    const dur = 900;
-    const step = (t) => {
-      const p = Math.min(1, (t - start) / dur);
-      const len = Math.round(QUESTION.length + (answer.length - QUESTION.length) * p);
-      const fixed = Math.floor(answer.length * p);
-      let out = "";
-      for (let i = 0; i < len; i++) {
-        if (i < fixed) out += answer[i];
-        else out += Math.random() < 0.15 ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      fx.textContent = p < 1 ? out : answer;
-      if (p < 1) requestAnimationFrame(step);
-      else fx.classList.add("done");
-    };
-    requestAnimationFrame(step);
-  }, 1700);
-}
-
-morphBio();
-
 async function load() {
   const [data, act] = await Promise.all([getJson("data/links.json"), getJson("data/activity.json", { cache: "no-cache" })]);
   const recent = renderActivity(act?.items);

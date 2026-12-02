@@ -80,10 +80,10 @@ test("renderActivity puts the track and GitHub in separate lists, GitHub max 5",
   const gh = Array.from({ length: 7 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `r${i}`, url: "https://github.com/x", date: "2026-12-01T12:00:00Z" }));
   const track = { source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/user/kotaooka/", date: "2026-12-02T11:40:00Z" };
   const html = renderActivity([...gh, track], now);
-  const listening = html.match(/<div class="act music[^"]*">([\s\S]*?)<\/ul><\/div>/)[1];
+  const listening = html.match(/<div class="act music">([\s\S]*?)<\/ul><\/div>/)[1];
   const github = html.match(/<div class="act gh">([\s\S]*?)<\/ul><\/div>/)[1];
   assert.ok(html.indexOf('class="act music') < html.indexOf('class="act gh"'));
-  assert.ok(listening.includes(">Listening<span class=\"eq\"") && listening.includes("A — B"));
+  assert.ok(listening.includes(">Recently listened<span class=\"eq\"") && listening.includes("A — B"));
   assert.equal((listening.match(/<li>/g) || []).length, 1);
   assert.ok(github.includes(">GitHub</h2>"));
   assert.equal((github.match(/<li>/g) || []).length, 5);
@@ -91,19 +91,18 @@ test("renderActivity puts the track and GitHub in separate lists, GitHub max 5",
   assert.ok(!html.includes("ListenBrainz ·") && !html.includes("GitHub ·"));
 });
 
-test("renderActivity: the Listening bars move only if the track is under an hour old", () => {
+test("renderActivity: the Recently listened heading always has the bars, with no time condition", () => {
   const now = Date.parse("2026-12-02T12:00:00Z");
   const t = (date) => [{ source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/user/kotaooka/", date }];
-  const fresh = renderActivity(t("2026-12-02T11:10:00Z"), now);
-  const old = renderActivity(t("2026-12-02T10:30:00Z"), now);
-  assert.ok(fresh.includes('class="act music live"'));
-  assert.ok(!old.includes(" live"));
-  for (const h of [fresh, old]) assert.ok(h.includes('<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>'));
+  for (const date of ["2026-12-02T11:50:00Z", "2026-11-01T00:00:00Z"]) {
+    const h = renderActivity(t(date), now);
+    assert.ok(h.includes('<div class="act music"><h2>Recently listened<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></h2>'), h);
+  }
 });
 
 test("renderActivity shows only the lists that have items", () => {
   const html = renderActivity([{ source: "GitHub", action: "Updated", title: "r", url: "https://github.com/x", date: "2026-12-01T12:00:00Z" }]);
-  assert.ok(html.includes('class="act gh"') && !html.includes("Listening"));
+  assert.ok(html.includes('class="act gh"') && !html.includes("listened"));
 });
 
 test("icon names outside [a-z0-9-] fall back to a letter", () => {

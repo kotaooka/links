@@ -68,10 +68,6 @@ h1 span + span i { color: var(--cyan); animation-delay: 0.12s;
 
 .bio { font: 500 1.375rem/1.3 Unbounded, "Unbounded Fallback", system-ui, sans-serif; opacity: 0; animation: fade 0.8s 0.5s forwards; }
 @keyframes fade { to { opacity: 1; } }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.bio .fx { display: inline-block; white-space: nowrap; }
-.bio .fx.done { animation: answer 0.9s var(--ease-out); }
-@keyframes answer { 0% { text-shadow: 0 0 0 transparent; } 30% { text-shadow: 0 0 18px var(--cyan), 0 0 36px var(--magenta); } 100% { text-shadow: 0 0 0 transparent; } }
 
 .now { margin-top: 36px; opacity: 0; animation: fade 0.6s 0.4s forwards; }
 #activity { display: grid; gap: 24px; }
@@ -79,9 +75,9 @@ h1 span + span i { color: var(--cyan); animation-delay: 0.12s;
 .act.music { --c: var(--magenta); }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-left: 2px; }
 .eq i { width: 3px; height: 100%; background: var(--c); border-radius: 1px; transform-origin: bottom; transform: scaleY(0.35); }
-.live .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
-.live .eq i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
-.live .eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
+.eq i { animation: eq 0.9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
 @keyframes eq { 0% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0.5); } }
 .now h2 { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--c); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
 .now h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
@@ -157,5 +153,5 @@ footer a { display: inline-block; padding: 12px 4px; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
   .id, .orb { transform: none !important; animation: none !important; }
   .spark { display: none; }
-  .live .eq i { animation: none; }
+  .eq i { animation: none !important; }
 }

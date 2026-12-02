@@ -177,7 +177,7 @@ await check("reduced motion: no sparkles", async () => {
 });
 
 const withActivity = (ctx) => ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [
-  { source: "ListenBrainz", action: "Listened", title: "Artist — Track", url: "https://listenbrainz.org/user/kotaooka/", date: new Date(Date.now() - 600e3).toISOString() },
+  { source: "ListenBrainz", action: "Listened", title: "Artist — Track", url: "https://listenbrainz.org/user/kotaooka/", date: new Date(Date.now() - 5 * 86400e3).toISOString() },
   ...Array.from({ length: 5 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `repo${i}`, url: "https://github.com/kotaooka", date: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })),
 ] }) }));
 const shown = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
@@ -188,7 +188,7 @@ await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC 
   const page = await ctx.newPage();
   await page.goto(url);
   await page.waitForSelector("#now li");
-  assert.equal(await page.locator("#now .act h2").allInnerTexts().then((t) => t.join("|")), "Listening|GitHub");
+  assert.equal(await page.locator("#now .act h2").allInnerTexts().then((t) => t.join("|")), "Recently listened|GitHub");
   assert.equal(await shown(page, "#now .music li"), 1);
   assert.equal(await shown(page, "#now .gh li"), 1);
   await ctx.close();
@@ -202,18 +202,12 @@ await check("Recently: the track and GitHub are separate; phone shows 1 + 1, PC 
   await pc.close();
 });
 
-await check("the bio starts as the question and turns into It's me!", async () => {
-  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
-  const page = await ctx.newPage();
-  await page.goto(url);
-  await page.waitForSelector(".bio .fx");
-  const first = await page.locator(".bio .fx").innerText();
-  assert.equal(first, "Who's your bias?");
-  assert.equal(await page.locator(".bio .sr").textContent(), "It's me!");
-  await page.waitForFunction(() => document.querySelector(".bio .fx").textContent === "It's me!", null, { timeout: 6000 });
-  const h = await page.evaluate(() => document.documentElement.scrollWidth);
-  assert.equal(h, 375);
-  await ctx.close();
+await check("the bio is It's me! and does not change", async () => {
+  const page = await open();
+  assert.equal(await page.locator(".bio").innerText(), "It's me!");
+  await page.waitForTimeout(2500);
+  assert.equal(await page.locator(".bio").innerText(), "It's me!");
+  await page.context().close();
 });
 
 await check("reduced motion: the bio is It's me! from the start", async () => {
@@ -222,7 +216,7 @@ await check("reduced motion: the bio is It's me! from the start", async () => {
   await page.context().close();
 });
 
-await check("Listening: the bars move for a recent track and stay still under reduced motion", async () => {
+await check("Recently listened: the bars always move and stay still under reduced motion", async () => {
   const run = async (opts) => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, ...opts });
     await withActivity(ctx);
