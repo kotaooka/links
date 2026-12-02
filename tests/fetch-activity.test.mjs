@@ -52,26 +52,24 @@ test("collect keeps previous GitHub items on failure and drops old YouTube items
   assert.ok(fine.items.every((i) => i.source === "GitHub"));
 });
 
-import { parseLastfm } from "../scripts/fetch-activity.mjs";
+import { parseListenBrainz } from "../scripts/fetch-activity.mjs";
 
-const lastfm = { recenttracks: { track: [
-  { artist: { "#text": "Now Artist" }, name: "Playing", url: "https://www.last.fm/music/Now+Artist/_/Playing", "@attr": { nowplaying: "true" } },
-  { artist: { "#text": "Sakanaction" }, name: "Shin Takarajima", url: "https://www.last.fm/music/Sakanaction/_/Shin+Takarajima", date: { uts: "1764658800" } },
-  { artist: { "#text": "Older" }, name: "Song", url: "https://www.last.fm/music/Older/_/Song", date: { uts: "1764600000" } },
+const lb = { payload: { count: 2, listens: [
+  { listened_at: 1764658800, track_metadata: { artist_name: "Sakanaction", track_name: "Shin Takarajima" } },
+  { listened_at: 1764600000, track_metadata: { artist_name: "Older", track_name: "Song" } },
 ] } };
 
-test("parseLastfm returns the last finished track, skipping the one playing now", () => {
-  assert.deepEqual(parseLastfm(lastfm), [{
-    source: "Last.fm", action: "Listened", title: "Sakanaction — Shin Takarajima",
-    url: "https://www.last.fm/music/Sakanaction/_/Shin+Takarajima", date: "2025-12-02T07:00:00.000Z",
+test("parseListenBrainz returns the last listened track", () => {
+  assert.deepEqual(parseListenBrainz(lb), [{
+    source: "ListenBrainz", action: "Listened", title: "Sakanaction — Shin Takarajima",
+    url: "https://listenbrainz.org/user/kotaooka/", date: "2025-12-02T07:00:00.000Z",
   }]);
 });
 
-test("parseLastfm handles a single track object, empty and broken data", () => {
-  const one = { recenttracks: { track: lastfm.recenttracks.track[1] } };
-  assert.equal(parseLastfm(one).length, 1);
-  assert.deepEqual(parseLastfm({ recenttracks: { track: [] } }), []);
-  assert.deepEqual(parseLastfm({ error: 6, message: "bad" }), []);
+test("parseListenBrainz handles empty and broken data", () => {
+  assert.deepEqual(parseListenBrainz({ payload: { count: 0, listens: [] } }), []);
+  assert.deepEqual(parseListenBrainz({ code: 404, error: "Cannot find user" }), []);
+  assert.deepEqual(parseListenBrainz({ payload: { listens: [{ listened_at: 1, track_metadata: {} }] } }), []);
 });
 
 const route = (map) => async (url) => {
@@ -82,30 +80,26 @@ const route = (map) => async (url) => {
   throw new Error(`unexpected ${url}`);
 };
 
-test("collect mixes the last Last.fm track with GitHub, 5 in total, newest first", async () => {
+const newer = { payload: { listens: [{ listened_at: Math.floor(Date.parse("2026-12-01T00:00:00Z") / 1000), track_metadata: { artist_name: "A", track_name: "B" } }] } };
+
+test("collect puts the last ListenBrainz track with GitHub, 5 in total, newest first, without a key", async () => {
   const urls = [];
-  const f = async (url) => { urls.push(url); return route({ "api.github.com": many, "ws.audioscrobbler.com": lastfm })(url); };
-  const { items } = await collect(f, { items: [] }, { LASTFM_API_KEY: "k123" });
+  const f = async (url, opts) => { urls.push([url, opts]); return route({ "api.github.com": many, "api.listenbrainz.org": newer })(url); };
+  const { items } = await collect(f, { items: [] }, {});
   assert.equal(items.length, 5);
-  assert.equal(items.filter((i) => i.source === "Last.fm").length, 1);
-  assert.deepEqual(items.map((i) => Date.parse(i.date)), [...items].map((i) => Date.parse(i.date)).sort((a, b) => b - a));
-  const lf = urls.find((u) => u.includes("audioscrobbler"));
-  assert.ok(lf.includes("method=user.getrecenttracks") && lf.includes("user=kotaooka") && lf.includes("api_key=k123"));
+  assert.equal(items[0].source, "ListenBrainz");
+  assert.equal(items.filter((i) => i.source !== "GitHub").length, 1);
+  const [lbUrl, lbOpts] = urls.find(([u]) => u.includes("listenbrainz"));
+  assert.equal(lbUrl, "https://api.listenbrainz.org/1/user/kotaooka/listens?count=5");
+  assert.ok(!JSON.stringify(lbOpts).toLowerCase().includes("authorization"));
 });
 
-test("collect without a Last.fm key does not ask Last.fm and keeps the previous Last.fm item", async () => {
-  const urls = [];
-  const prevItem = { source: "Last.fm", action: "Listened", title: "A — B", url: "https://www.last.fm/music/A/_/B", date: "2026-11-30T12:00:00Z" };
-  const f = async (url) => { urls.push(url); return ok(many); };
-  const { items } = await collect(f, { items: [prevItem] }, {});
-  assert.ok(urls.every((u) => !u.includes("audioscrobbler")));
-  assert.deepEqual(items.filter((i) => i.source === "Last.fm"), [prevItem]);
-});
-
-test("collect keeps the previous Last.fm item when Last.fm fails or returns nothing", async () => {
-  const prevItem = { source: "Last.fm", action: "Listened", title: "A — B", url: "https://www.last.fm/music/A/_/B", date: "2026-11-30T12:00:00Z" };
-  const down = await collect(route({ "api.github.com": many, "ws.audioscrobbler.com": new Error("offline") }), { items: [prevItem] }, { LASTFM_API_KEY: "k" });
-  assert.deepEqual(down.items.filter((i) => i.source === "Last.fm"), [prevItem]);
-  const empty = await collect(route({ "api.github.com": many, "ws.audioscrobbler.com": { error: 10, message: "Invalid API key" } }), { items: [prevItem] }, { LASTFM_API_KEY: "k" });
-  assert.deepEqual(empty.items.filter((i) => i.source === "Last.fm"), [prevItem]);
+test("collect keeps the previous ListenBrainz item when it fails or has no listens, and drops Last.fm items", async () => {
+  const prevItem = { source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/user/kotaooka/", date: "2026-11-30T12:00:00Z" };
+  const lastfm = { source: "Last.fm", action: "Listened", title: "X — Y", url: "https://www.last.fm/music/X/_/Y", date: "2026-11-30T13:00:00Z" };
+  const previous = { items: [prevItem, lastfm] };
+  const down = await collect(route({ "api.github.com": many, "api.listenbrainz.org": new Error("offline") }), previous, {});
+  assert.deepEqual(down.items.filter((i) => i.source !== "GitHub"), [prevItem]);
+  const empty = await collect(route({ "api.github.com": many, "api.listenbrainz.org": { payload: { count: 0, listens: [] } } }), previous, {});
+  assert.deepEqual(empty.items.filter((i) => i.source !== "GitHub"), [prevItem]);
 });

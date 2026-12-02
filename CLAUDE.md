@@ -29,4 +29,4 @@ Kota Ooka のリンク集（GitHub Pages）。素の HTML/CSS/JS でビルドは
 ## リリース・公開
 - main への push と毎日 21:23 UTC に `deploy.yml` が活動を取得して Pages に公開する。取得の失敗に備えて、公開中の `data/activity.json` を前回の値として使う。リポジトリにはコミットしない。
 - `version.js` を上げた PR を main にマージすると `release.yml` が Release を作る。Claude はタグを作らない。
-- Secrets は `LASTFM_API_KEY`（Last.fm の API キー）だけ。ユーザーが登録する。無くても公開は失敗しない（Last.fm は前回の内容を残す）。
+- Secrets は不要（GitHub と ListenBrainz は鍵なしで読める）。

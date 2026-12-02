@@ -30,7 +30,6 @@ jobs:
       - name: Fetch recent activity
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: node scripts/fetch-activity.mjs data/activity.json
       - name: Collect site files
         run: |
