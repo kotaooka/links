@@ -81,7 +81,10 @@ h1 span + span i { color: var(--cyan); animation-delay: 0.12s;
 @keyframes eq { 0% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0.5); } }
 .now h2 { font: 700 0.8125rem/1 Manrope, sans-serif; color: var(--c); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
 .now h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.now a { display: block; padding: 8px 0; min-height: 44px; text-decoration: none; }
+.now a { display: flex; gap: 12px; align-items: center; padding: 8px 0; min-height: 44px; text-decoration: none; }
+.now .tx { min-width: 0; }
+.now .cv { flex: none; width: 48px; height: 48px; border-radius: 6px; object-fit: cover; box-shadow: 0 0 0 1px var(--border), 0 0 18px rgba(255, 61, 203, 0.35); }
+.now .ds { display: block; color: var(--text); opacity: 0.8; font-size: 0.875rem; margin-top: 2px; overflow-wrap: anywhere; }
 .now a:hover .at { color: var(--c); }
 .now .at { font-weight: 700; overflow-wrap: anywhere; transition: color 0.1s; }
 .now .at { display: block; }

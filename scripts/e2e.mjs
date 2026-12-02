@@ -233,6 +233,26 @@ await check("Recently listened: the bars always move and stay still under reduce
   assert.ok(calm.every((x) => !x), JSON.stringify(calm));
 });
 
+await check("Recently listened shows the cover, GitHub shows the description", async () => {
+  const { readFileSync } = await import("node:fs");
+  const jpeg = readFileSync(new URL("../assets/avatar.jpg", import.meta.url));
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  await ctx.route("**/data/activity.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: [
+    { source: "ListenBrainz", action: "Listened", title: "Artist — Track", url: "https://listenbrainz.org/user/kotaooka/", date: new Date().toISOString(), image: "data/cover-1.jpg" },
+    { source: "GitHub", action: "Updated", title: "links", desc: "My link page", url: "https://github.com/kotaooka/links", date: new Date().toISOString() },
+  ] }) }));
+  await ctx.route("**/data/cover-1.jpg", (r) => r.fulfill({ contentType: "image/jpeg", body: jpeg }));
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector("#now .cv");
+  await page.waitForFunction(() => document.querySelector("#now .cv").complete);
+  const img = await page.locator("#now .cv").evaluate((el) => ({ w: el.naturalWidth, box: el.getBoundingClientRect().width, alt: el.alt }));
+  assert.ok(img.w > 0 && Math.round(img.box) === 48 && img.alt === "", JSON.stringify(img));
+  assert.equal(await page.locator("#now .gh .ds").innerText(), "My link page");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+  await ctx.close();
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));

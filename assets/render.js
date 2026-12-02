@@ -52,8 +52,12 @@ export function timeAgo(iso, now = Date.now()) {
 
 export function renderActivity(items, now = Date.now()) {
   if (!Array.isArray(items) || items.length === 0) return "";
+  const cover = (a) =>
+    /^data\/cover-\d{1,20}\.jpg$/.test(a.image || "")
+      ? `<img class="cv" src="${a.image}" alt="" width="48" height="48" loading="lazy" decoding="async">`
+      : "";
   const li = (a) =>
-    `<li><a href="${esc(safeUrl(a.url))}"><span class="at">${esc(a.title)}</span><small>${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></a></li>`;
+    `<li><a href="${esc(safeUrl(a.url))}">${cover(a)}<span class="tx"><span class="at">${esc(a.title)}</span>${a.desc ? `<span class="ds">${esc(a.desc)}</span>` : ""}<small>${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></span></a></li>`;
   const block = (cls, title, list) =>
     list.length ? `<div class="act ${cls}"><h2>${title}</h2><ul>${list.map(li).join("")}</ul></div>` : "";
   const track = items.filter((a) => a.source === "ListenBrainz").slice(0, 1);

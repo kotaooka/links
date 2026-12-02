@@ -100,6 +100,24 @@ test("renderActivity: the Recently listened heading always has the bars, with no
   }
 });
 
+test("renderActivity shows the cover for the track and the description for GitHub", () => {
+  const html = renderActivity([
+    { source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/user/kotaooka/", date: "2026-12-01T12:00:00Z", image: "data/cover-123.jpg" },
+    { source: "GitHub", action: "Updated", title: "links", desc: "My <links> page", url: "https://github.com/kotaooka/links", date: "2026-12-01T12:00:00Z" },
+  ]);
+  assert.ok(html.includes('<img class="cv" src="data/cover-123.jpg" alt="" width="48" height="48" loading="lazy" decoding="async">'));
+  assert.ok(html.includes('<span class="ds">My &lt;links&gt; page</span>'));
+});
+
+test("renderActivity ignores cover paths other than data/cover-<digits>.jpg and empty descriptions", () => {
+  for (const image of ["https://evil.example/x.jpg", "data/../x.jpg", "javascript:alert(1)", "data/cover-1.png"]) {
+    const html = renderActivity([{ source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/", date: "2026-12-01T12:00:00Z", image }]);
+    assert.ok(!html.includes("<img"), image);
+  }
+  const gh = renderActivity([{ source: "GitHub", action: "Updated", title: "r", desc: "", url: "https://github.com/x", date: "2026-12-01T12:00:00Z" }]);
+  assert.ok(!gh.includes('class="ds"'));
+});
+
 test("renderActivity shows only the lists that have items", () => {
   const html = renderActivity([{ source: "GitHub", action: "Updated", title: "r", url: "https://github.com/x", date: "2026-12-01T12:00:00Z" }]);
   assert.ok(html.includes('class="act gh"') && !html.includes("listened"));

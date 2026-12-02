@@ -27,6 +27,6 @@ Kota Ooka のリンク集（GitHub Pages）。素の HTML/CSS/JS でビルドは
 - Git Bash から heredoc で複雑なコマンドを送ると安全確認で止まることがある。スクリプトはファイルに書いてから実行する。
 
 ## リリース・公開
-- main への push と毎日 21:23 UTC に `deploy.yml` が活動を取得して Pages に公開する。取得の失敗に備えて、公開中の `data/activity.json` を前回の値として使う。リポジトリにはコミットしない。
+- main への push と 3 時間ごと（毎時 23 分）に `deploy.yml` が活動とジャケット画像を取得して Pages に公開する。取得の失敗に備えて、公開中の `data/activity.json` を前回の値として使う。リポジトリにはコミットしない。
 - `version.js` を上げた PR を main にマージすると `release.yml` が Release を作る。Claude はタグを作らない。
 - Secrets は不要（GitHub と ListenBrainz は鍵なしで読める）。

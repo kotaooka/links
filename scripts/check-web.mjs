@@ -245,6 +245,10 @@ async function run() {
       await page.goto(opts.target, { waitUntil: "load" });
       await page.waitForLoadState("networkidle").catch(() => {});
       await page.waitForTimeout(800);
+      await page.evaluate(() => {
+        const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+        return Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 15000))]);
+      });
 
       const r = await page.evaluate(pageChecks);
       await page.screenshot({ path: join(opts.out, `${width}-${theme}.png`), fullPage: true });
