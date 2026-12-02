@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { renderGroups, renderActivity, timeAgo, safeUrl, esc } from "../assets/render.js";
+
+const data = JSON.parse(readFileSync(new URL("../data/links.json", import.meta.url), "utf8"));
+
+const EXPECTED = {
+  GitHub: "https://github.com/kotaooka",
+  YouTube: "https://www.youtube.com/@kotaooka",
+  "Last.fm": "https://www.last.fm/user/kotaooka",
+  SoundCloud: "https://soundcloud.com/user-838688370",
+  "TONE.NET": "https://tone.net/amplitube/users/kota_ooka",
+  IMDb: "https://m.imdb.com/list/ls4109205248/?sort=release_date%2Casc",
+  MyAnimeList: "https://myanimelist.net/mangalist/kotaooka",
+  "500px": "https://500px.com/p/kotaooka",
+  X: "https://x.com/kotaooka",
+  Reddit: "https://www.reddit.com/user/kotaooka/",
+  Weibo: "https://weibo.com/u/7381094881",
+  Rednote: "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9",
+};
+
+test("links.json has the 12 links from the spec with the right URLs", () => {
+  const all = data.groups.flatMap((g) => g.links);
+  assert.equal(all.length, 12);
+  for (const l of all) assert.equal(l.url, EXPECTED[l.label], l.label);
+  assert.deepEqual(data.groups.map((g) => g.title), ["Tech", "Music", "Film & Anime", "Photography", "Social"]);
+});
+
+test("no eWRC or rally anywhere", () => {
+  const raw = readFileSync(new URL("../data/links.json", import.meta.url), "utf8").toLowerCase();
+  assert.ok(!raw.includes("ewrc") && !raw.includes("rally"));
+});
+
+test("every icon in links.json has a file", () => {
+  for (const l of data.groups.flatMap((g) => g.links)) {
+    if (l.icon) readFileSync(new URL(`../assets/icons/${l.icon}.svg`, import.meta.url));
+    else assert.ok(l.glyph, l.label);
+  }
+});
+
+test("renderGroups follows the data: adding a link adds an anchor", () => {
+  const one = [{ title: "A", color: "#fff", links: [{ label: "One", sub: "s", url: "https://a.example/" }] }];
+  assert.equal((renderGroups(one).match(/<a /g) || []).length, 1);
+  one[0].links.push({ label: "Two", sub: "s", url: "https://b.example/" });
+  const html = renderGroups(one);
+  assert.equal((html.match(/<a /g) || []).length, 2);
+  assert.ok(html.includes('href="https://b.example/"'));
+});
+
+test("renderGroups renders all 12 real links", () => {
+  const html = renderGroups(data.groups);
+  for (const url of Object.values(EXPECTED)) assert.ok(html.includes(`href="${esc(url)}"`), url);
+});
+
+test("escapes text and blocks javascript: urls", () => {
+  const html = renderGroups([{ title: "<b>", color: "#fff", links: [{ label: "<img>", sub: "x", url: "javascript:alert(1)" }] }]);
+  assert.ok(!html.includes("<img>") && !html.includes("<b>"));
+  assert.ok(html.includes('href="#"'));
+  assert.equal(safeUrl("https://x.com/a"), "https://x.com/a");
+});
+
+test("timeAgo", () => {
+  const now = Date.parse("2026-12-02T12:00:00Z");
+  assert.equal(timeAgo("2026-12-02T11:59:59Z", now), "just now");
+  assert.equal(timeAgo("2026-12-02T10:00:00Z", now), "2 hours ago");
+  assert.equal(timeAgo("2026-12-01T12:00:00Z", now), "1 day ago");
+  assert.equal(timeAgo("2026-09-02T12:00:00Z", now), "3 months ago");
+  assert.equal(timeAgo("2023-12-02T12:00:00Z", now), "3 years ago");
+  assert.equal(timeAgo("bad", now), "");
+});
+
+test("renderActivity: empty hides, max 5", () => {
+  assert.equal(renderActivity([]), "");
+  assert.equal(renderActivity(undefined), "");
+  const items = Array.from({ length: 7 }, (_, i) => ({ source: "GitHub", action: "Updated", title: `r${i}`, url: "https://github.com/x", date: "2026-12-01T00:00:00Z" }));
+  assert.equal((renderActivity(items).match(/<li>/g) || []).length, 5);
+});

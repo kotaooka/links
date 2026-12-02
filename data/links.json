@@ -1,0 +1,53 @@
+{
+  "profile": {
+    "name": "Kota Ooka",
+    "handle": "@kotaooka",
+    "bio": "I'm your bias!",
+    "tagline": "Tech · Music · Film · Photo",
+    "avatar": "assets/avatar.jpg"
+  },
+  "groups": [
+    {
+      "title": "Tech",
+      "color": "#3DF5FF",
+      "links": [
+        { "label": "GitHub", "sub": "kotaooka", "url": "https://github.com/kotaooka", "icon": "github" },
+        { "label": "YouTube", "sub": "@kotaooka", "url": "https://www.youtube.com/@kotaooka", "icon": "youtube" }
+      ]
+    },
+    {
+      "title": "Music",
+      "color": "#FF3DCB",
+      "links": [
+        { "label": "Last.fm", "sub": "Scrobbles", "url": "https://www.last.fm/user/kotaooka", "icon": "lastdotfm" },
+        { "label": "SoundCloud", "sub": "Tracks", "url": "https://soundcloud.com/user-838688370", "icon": "soundcloud" },
+        { "label": "TONE.NET", "sub": "AmpliTube tones", "url": "https://tone.net/amplitube/users/kota_ooka", "glyph": "T" }
+      ]
+    },
+    {
+      "title": "Film & Anime",
+      "color": "#FFD23D",
+      "links": [
+        { "label": "IMDb", "sub": "Watchlist", "url": "https://m.imdb.com/list/ls4109205248/?sort=release_date%2Casc", "icon": "imdb" },
+        { "label": "MyAnimeList", "sub": "Manga list", "url": "https://myanimelist.net/mangalist/kotaooka", "icon": "myanimelist" }
+      ]
+    },
+    {
+      "title": "Photography",
+      "color": "#A99CFF",
+      "links": [
+        { "label": "500px", "sub": "Portfolio", "url": "https://500px.com/p/kotaooka", "icon": "500px" }
+      ]
+    },
+    {
+      "title": "Social",
+      "color": "#5BFF9E",
+      "links": [
+        { "label": "X", "sub": "@kotaooka", "url": "https://x.com/kotaooka", "icon": "x" },
+        { "label": "Reddit", "sub": "u/kotaooka", "url": "https://www.reddit.com/user/kotaooka/", "icon": "reddit" },
+        { "label": "Weibo", "sub": "微博", "url": "https://weibo.com/u/7381094881", "icon": "sinaweibo" },
+        { "label": "Rednote", "sub": "小红书", "url": "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9", "icon": "xiaohongshu" }
+      ]
+    }
+  ]
+}

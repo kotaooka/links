@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test tests/
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Browser checks
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 1
+          node scripts/e2e.mjs http://localhost:8000/index.html
+          node scripts/check-web.mjs http://localhost:8000/index.html --out check-web-out --themes dark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-web-out
+          path: check-web-out
