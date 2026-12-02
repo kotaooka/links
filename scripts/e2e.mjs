@@ -267,7 +267,7 @@ await check("Recently listened shows the cover, GitHub shows the description", a
 await check("easter egg: tapping the avatar 5 times bursts sparks, not under reduced motion", async () => {
   const tap = async (opts) => {
     const page = await open(opts);
-    for (let i = 0; i < 5; i++) await page.locator(".ava").click({ delay: 20 });
+    for (let i = 0; i < 5; i++) await page.locator(".ava").dispatchEvent("click");
     await page.waitForTimeout(100);
     const n = await page.locator(".burst i").count();
     await page.waitForTimeout(1600);
@@ -284,7 +284,7 @@ await check("easter egg: tapping the avatar 5 times bursts sparks, not under red
 
 await check("easter egg: 4 taps do nothing", async () => {
   const page = await open();
-  for (let i = 0; i < 4; i++) await page.locator(".ava").click({ delay: 20 });
+  for (let i = 0; i < 4; i++) await page.locator(".ava").dispatchEvent("click");
   await page.waitForTimeout(100);
   assert.equal(await page.locator(".burst").count(), 0);
   await page.context().close();
