@@ -8,7 +8,7 @@ Kota Ooka のリンク集（GitHub Pages）。素の HTML/CSS/JS でビルドは
 
 ## 作業ルール
 - 返答は日本語。コード内コメントは書かない。
-- 「できた」と言う前に実際に動かして確かめる（`node --test tests/`、`scripts/e2e.mjs`、`scripts/check-web.mjs`）。確かめていないものは未確認と書く。
+- 「できた」と言う前に実際に動かして確かめる（`node --test`、`scripts/e2e.mjs`、`scripts/check-web.mjs`）。確かめていないものは未確認と書く。
 - 頼まれていない変更はしない。範囲外の問題は Issue に起票する（ラベル：不具合／改善）。
 - 挙動を変えたら README も同じコミットで直す。
 

@@ -48,7 +48,7 @@ python -m http.server 8000
 ブラウザで http://localhost:8000/ を開く。
 
 ```powershell
-node --test tests/
+node --test
 ```
 
 ブラウザでの確認（傾き・キーボード操作・動きを減らす設定）と表示の検査は Playwright を使う。PR のたびに `ci.yml` が実行する。
