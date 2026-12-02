@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const GITHUB_USER = "kotaooka";
@@ -9,7 +10,7 @@ export function parseRepos(repos, limit = 5) {
     .filter((r) => !r.fork && !r.archived && !r.private)
     .sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))
     .slice(0, limit)
-    .map((r) => ({ source: "GitHub", action: "Updated", title: r.name, url: r.html_url, date: r.pushed_at }));
+    .map((r) => ({ source: "GitHub", action: "Updated", title: r.name, desc: String(r.description || "").trim().slice(0, 100), url: r.html_url, date: r.pushed_at }));
 }
 
 export function parseListenBrainz(body, limit = 1) {
@@ -17,13 +18,22 @@ export function parseListenBrainz(body, limit = 1) {
   return listens
     .filter((l) => l?.listened_at && l.track_metadata?.track_name && l.track_metadata?.artist_name)
     .slice(0, limit)
-    .map((l) => ({
-      source: "ListenBrainz",
-      action: "Listened",
-      title: `${l.track_metadata.artist_name} — ${l.track_metadata.track_name}`,
-      url: `https://listenbrainz.org/user/${LISTENBRAINZ_USER}/`,
-      date: new Date(Number(l.listened_at) * 1000).toISOString(),
-    }));
+    .map((l) => {
+      const m = l.track_metadata.mbid_mapping || {};
+      const mbid = String(m.caa_release_mbid || "");
+      const caa = String(m.caa_id || "");
+      const item = {
+        source: "ListenBrainz",
+        action: "Listened",
+        title: `${l.track_metadata.artist_name} — ${l.track_metadata.track_name}`,
+        url: `https://listenbrainz.org/user/${LISTENBRAINZ_USER}/`,
+        date: new Date(Number(l.listened_at) * 1000).toISOString(),
+      };
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(mbid) && /^\d{1,20}$/.test(caa)) {
+        item.coverUrl = `https://coverartarchive.org/release/${mbid}/${caa}-250.jpg`;
+      }
+      return item;
+    });
 }
 
 async function listenBrainzItems(fetchImpl) {
@@ -34,7 +44,27 @@ async function listenBrainzItems(fetchImpl) {
   return items;
 }
 
-export async function collect(fetchImpl = fetch, previous = { items: [] }) {
+const MAX_COVER = 300 * 1024;
+
+async function attachCover(fetchImpl, item, saveImage) {
+  const { coverUrl, ...rest } = item;
+  if (!coverUrl || !saveImage) return rest;
+  try {
+    const r = await fetchImpl(coverUrl, { headers: { "user-agent": "links-activity" } });
+    if (!r.ok) throw new Error(`status ${r.status}`);
+    if (!String(r.headers.get("content-type") || "").startsWith("image/jpeg")) throw new Error("not a JPEG");
+    const bytes = await r.arrayBuffer();
+    if (bytes.byteLength > MAX_COVER) throw new Error("too big");
+    const name = `cover-${coverUrl.match(/\/(\d+)-250\.jpg$/)[1]}.jpg`;
+    await saveImage(name, bytes);
+    return { ...rest, image: `data/${name}` };
+  } catch (e) {
+    console.warn(`Cover: ${e.message}. Showing the track without it.`);
+    return rest;
+  }
+}
+
+export async function collect(fetchImpl = fetch, previous = { items: [] }, { saveImage } = {}) {
   let gh;
   try {
     const r = await fetchImpl(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=30`, {
@@ -52,10 +82,10 @@ export async function collect(fetchImpl = fetch, previous = { items: [] }) {
   }
   let lb;
   try {
-    lb = await listenBrainzItems(fetchImpl);
+    lb = await Promise.all((await listenBrainzItems(fetchImpl)).map((i) => attachCover(fetchImpl, i, saveImage)));
   } catch (e) {
     console.warn(`ListenBrainz: ${e.message}. Keeping previous items.`);
-    lb = (previous.items || []).filter((i) => i.source === "ListenBrainz");
+    lb = (previous.items || []).filter((i) => i.source === "ListenBrainz").map(({ image, ...rest }) => rest);
   }
   return { items: [...lb, ...gh] };
 }
@@ -66,7 +96,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     previous = JSON.parse(await readFile(file, "utf8"));
   } catch {}
-  const next = await collect(fetch, previous);
+  const saveImage = (name, bytes) => writeFile(join(dirname(file), name), new Uint8Array(bytes));
+  const next = await collect(fetch, previous, { saveImage });
   const out = JSON.stringify(next, null, 2) + "\n";
   if (out !== JSON.stringify(previous, null, 2) + "\n") await writeFile(file, out);
   console.log(`${next.items.length} items`);

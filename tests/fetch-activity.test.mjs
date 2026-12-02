@@ -96,3 +96,66 @@ test("collect keeps the previous ListenBrainz item when it fails or has no liste
   const empty = await collect(route({ "api.github.com": many, "api.listenbrainz.org": { payload: { count: 0, listens: [] } } }), previous, {});
   assert.deepEqual(empty.items.filter((i) => i.source !== "GitHub"), [prevItem]);
 });
+
+test("parseRepos keeps the description, trimmed and short", () => {
+  const r = { name: "x", fork: false, archived: false, private: false, pushed_at: "2026-11-30T00:00:00Z", html_url: "https://github.com/k/x" };
+  assert.equal(parseRepos([{ ...r, description: "  A tool  " }])[0].desc, "A tool");
+  assert.equal(parseRepos([{ ...r, description: null }])[0].desc, "");
+  assert.equal(parseRepos([{ ...r, description: "a".repeat(200) }])[0].desc.length, 100);
+});
+
+const MBID = "b1570453-a04f-4fe2-b311-84f65d03688b";
+const withCover = (extra = {}) => ({ payload: { listens: [{
+  listened_at: Math.floor(Date.parse("2026-12-01T00:00:00Z") / 1000),
+  track_metadata: { artist_name: "A", track_name: "B", mbid_mapping: { caa_id: 43318673567, caa_release_mbid: MBID, ...extra } },
+}] } });
+const image = (type = "image/jpeg", size = 2000) => ({
+  ok: true, status: 200, headers: { get: (k) => (k.toLowerCase() === "content-type" ? type : null) },
+  arrayBuffer: async () => new Uint8Array(size).buffer,
+});
+const routeAll = (map) => async (url) => {
+  for (const [k, v] of Object.entries(map)) if (url.includes(k)) {
+    if (v instanceof Error) throw v;
+    return typeof v === "function" ? v() : ok(v);
+  }
+  throw new Error(`unexpected ${url}`);
+};
+
+test("parseListenBrainz builds the cover URL only from well-formed ids", () => {
+  assert.equal(parseListenBrainz(withCover())[0].coverUrl, `https://coverartarchive.org/release/${MBID}/43318673567-250.jpg`);
+  assert.equal(parseListenBrainz(withCover({ caa_release_mbid: "../../evil" }))[0].coverUrl, undefined);
+  assert.equal(parseListenBrainz(withCover({ caa_id: "1/2" }))[0].coverUrl, undefined);
+  assert.equal(parseListenBrainz(lb)[0].coverUrl, undefined);
+});
+
+test("collect saves the cover next to the data and points the item at it", async () => {
+  const saved = [];
+  const save = async (name, bytes) => saved.push([name, bytes.byteLength]);
+  const urls = [];
+  const f = async (url) => { urls.push(url); return routeAll({ "api.github.com": many, "api.listenbrainz.org": withCover(), "coverartarchive.org": () => image() })(url); };
+  const { items } = await collect(f, { items: [] }, { saveImage: save });
+  const track = items.find((i) => i.source === "ListenBrainz");
+  assert.equal(track.image, "data/cover-43318673567.jpg");
+  assert.equal(track.coverUrl, undefined);
+  assert.deepEqual(saved, [["cover-43318673567.jpg", 2000]]);
+  assert.ok(urls.includes(`https://coverartarchive.org/release/${MBID}/43318673567-250.jpg`));
+});
+
+test("collect leaves out the cover when it fails, is not a JPEG or is too big", async () => {
+  for (const cover of [new Error("offline"), () => image("text/html"), () => image("image/jpeg", 400000)]) {
+    const saved = [];
+    const { items } = await collect(routeAll({ "api.github.com": many, "api.listenbrainz.org": withCover(), "coverartarchive.org": cover }), { items: [] }, { saveImage: async (n) => saved.push(n) });
+    const track = items.find((i) => i.source === "ListenBrainz");
+    assert.equal(track.title, "A — B");
+    assert.equal(track.image, undefined);
+    assert.deepEqual(saved, []);
+  }
+});
+
+test("collect drops the old cover from a kept previous item, since the file is not carried over", async () => {
+  const prevItem = { source: "ListenBrainz", action: "Listened", title: "A — B", url: "https://listenbrainz.org/user/kotaooka/", date: "2026-11-30T12:00:00Z", image: "data/cover-1.jpg" };
+  const { items } = await collect(routeAll({ "api.github.com": many, "api.listenbrainz.org": new Error("offline") }), { items: [prevItem] }, { saveImage: async () => {} });
+  const track = items.find((i) => i.source === "ListenBrainz");
+  assert.equal(track.image, undefined);
+  assert.equal(track.title, "A — B");
+});
