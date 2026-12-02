@@ -290,6 +290,32 @@ await check("easter egg: 4 taps do nothing", async () => {
   await page.context().close();
 });
 
+await check("PC: every Recently item is under the cursor when the profile tilts toward it", async () => {
+  for (const [w, h] of [[1280, 800], [1920, 1080], [1000, 1200]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    await fullActivity(ctx);
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.waitForSelector("#now .gh a");
+    await page.waitForTimeout(1600);
+    for (const sel of ["#now .music a", "#now .read a", "#now .gh a"]) {
+      const a = page.locator(sel).first();
+      const bb = await a.boundingBox();
+      for (const fx of [0.1, 0.5, 0.9]) {
+        const x = bb.x + bb.width * fx, y = bb.y + bb.height / 2;
+        await page.mouse.move(x, y, { steps: 8 });
+        await page.waitForTimeout(500);
+        const hit = await page.evaluate(([x, y, sel]) => {
+          const el = document.elementFromPoint(x, y);
+          return el?.closest("a") === document.querySelector(sel) ? "ok" : `${el?.tagName}.${el?.className}`;
+        }, [x, y, sel]);
+        assert.equal(hit, "ok", `${w}x${h} ${sel} at ${fx}`);
+      }
+    }
+    await ctx.close();
+  }
+});
+
 await check("missing activity hides the section", async () => {
   const ctx = await browser.newContext();
   await ctx.route("**/data/activity.json", (r) => r.fulfill({ status: 404, body: "" }));
