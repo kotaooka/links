@@ -1,0 +1,62 @@
+const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+
+export function safeUrl(u) {
+  try {
+    const url = new URL(u);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "#";
+  } catch {
+    return "#";
+  }
+}
+
+export function iconHtml(link, base = "assets/icons/") {
+  if (link.icon && /^[a-z0-9-]+$/.test(link.icon)) return `<span class="ic"><span class="glyph" style="--src:url('${base}${esc(link.icon)}.svg')"></span></span>`;
+  return `<span class="ic"><span class="letter">${esc(link.glyph || link.label?.[0] || "")}</span></span>`;
+}
+
+export function renderGroups(groups, base = "assets/icons/") {
+  let n = 0;
+  return groups
+    .map((g) => {
+      const items = g.links
+        .map(
+          (l) =>
+            `<li><a class="lk" href="${esc(safeUrl(l.url))}" style="--d:${n++}">${iconHtml(l, base)}<span class="t">${esc(l.label)}<small>${esc(l.sub)}</small></span><span class="ar" aria-hidden="true"></span></a></li>`
+        )
+        .join("");
+      return `<section class="grp" style="--c:${esc(g.color)}"><h2><span class="bar" aria-hidden="true"></span>${esc(g.title)}</h2><ul>${items}</ul></section>`;
+    })
+    .join("");
+}
+
+export function timeAgo(iso, now = Date.now()) {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return "";
+  const s = Math.max(0, Math.round((now - t) / 1000));
+  const steps = [
+    [60, "second"],
+    [60, "minute"],
+    [24, "hour"],
+    [30, "day"],
+    [12, "month"],
+    [Infinity, "year"],
+  ];
+  let v = s;
+  for (const [k, unit] of steps) {
+    if (v < k) return v <= 1 && unit === "second" ? "just now" : `${v} ${unit}${v === 1 ? "" : "s"} ago`;
+    v = Math.floor(v / k);
+  }
+  return "";
+}
+
+export function renderActivity(items, now = Date.now()) {
+  if (!Array.isArray(items) || items.length === 0) return "";
+  return items
+    .slice(0, 5)
+    .map(
+      (a) =>
+        `<li><a href="${esc(safeUrl(a.url))}"><span class="at">${esc(a.title)}</span><small>${esc(a.source)} · ${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></a></li>`
+    )
+    .join("");
+}

@@ -1,0 +1,55 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test
+      - name: Start from the live activity
+        run: curl -sf https://kotaooka.github.io/links/data/activity.json -o /tmp/live.json && node -e "JSON.parse(require('fs').readFileSync('/tmp/live.json','utf8'))" && cp /tmp/live.json data/activity.json || echo "Using the committed activity.json"
+      - name: Fetch recent activity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/fetch-activity.mjs data/activity.json
+      - name: Collect site files
+        run: |
+          mkdir -p _site
+          cp index.html version.js _site/
+          cp -r assets data _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
