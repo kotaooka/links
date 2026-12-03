@@ -42,7 +42,7 @@ Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開し�
 
 ## 最近の活動
 
-`.github/workflows/deploy.yml` が 3 時間ごと（毎時 23 分。日本時間 0:23・3:23・6:23 …）と main への push のたびに `scripts/fetch-activity.mjs` を実行する。
+`.github/workflows/deploy.yml` が 3 時間ごと（毎時 41 分。日本時間 0:41・3:41・6:41 …）と main への push のたびに `scripts/fetch-activity.mjs` を実行する。
 
 - GitHub：公開リポジトリのうち最近 push したもの 5 件（フォークとアーカイブは除く）
 - MyAnimeList（利用者 `kotaooka`）：マンガのリストの RSS から、最近更新した 1 作品と状態・話数
