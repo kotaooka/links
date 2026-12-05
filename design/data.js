@@ -1,4 +1,3 @@
-// モックアップ共通のデータ（今の Linktree の内容そのまま）
 window.PROFILE = {
   name: "Kota Ooka",
   handle: "@kotaooka",
@@ -30,7 +29,6 @@ window.GROUPS = [
     { label: "Rednote", sub: "小红书", url: "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9", icon: si("xiaohongshu") },
   ]},
 ];
-// 最近の活動（本番は GitHub Actions が毎日取得して JSON に書く。ここはダミー）
 window.ACTIVITY = [
   { kind: "GitHub", title: "torque-calc", meta: "pushed 2h ago" },
   { kind: "YouTube", title: "New upload", meta: "3 days ago" },

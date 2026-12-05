@@ -45,7 +45,6 @@ footer{position:relative;text-align:center;color:var(--mute);font-size:13px;padd
 </div>
 <footer>v1.0.0 · GitHub</footer>
 <script>
-// 5 つのカテゴリーが惑星としてアバターの周りを回る。押すとそのカテゴリーのリンクが右に出る
 const conf=[[ "0%",38,46],["7%",52,40],["14%",64,36],["21%",80,32],["28%",100,30]];
 const planets=GROUPS.map((g,i)=>{const [ins,d,sz]=conf[i];const r=document.createElement("div");r.className="ring";r.style.cssText=`--i:${ins};--c:${g.color};--s:${sz}px`;
 r.innerHTML=`<button aria-pressed="false" data-i="${i}" aria-label="${g.title}">${g.links.length}<span>${g.title}</span></button>`;sys.prepend(r);return {b:r.querySelector("button"),d,a0:i*72}});
@@ -55,7 +54,6 @@ function show(i){const g=GROUPS[i];panel.style.setProperty("--c",g.color);sys.qu
 list.innerHTML=`<h2>${g.title}</h2>`+g.links.map((l,k)=>`<a href="${l.url}" style="animation-delay:${k*.06}s"><span class="ic">${l.icon?`<img src="${l.icon}" alt="">`:l.glyph}</span><b>${l.label}</b><small>${l.sub}</small></a>`).join("")}
 sys.onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};show(0);
 act.innerHTML="Recently — "+ACTIVITY.map(a=>`<b>${a.title}</b> (${a.kind})`).join(", ");
-// 星：奥行きのある 3 層がカーソルと逆にずれる
 const c=st,x=c.getContext("2d");let W,H,mx=0,my=0;const S=[...Array(260)].map(()=>[Math.random(),Math.random(),Math.random()*3|0]);
 function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
 addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});

@@ -61,7 +61,6 @@ const id=b.dataset.id,g=GROUPS.find(g=>g.id==id);col=g?g.color:"#3DF5FF";documen
 fq.textContent=g?`CH ${String(GROUPS.indexOf(g)+1).padStart(2,"0")} · ${g.title.toUpperCase()}`:"ALL CH · 05";target=2.2;setTimeout(()=>target=1,500);
 document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("dim",id!="all"&&t.dataset.g!=id))};
 document.querySelectorAll(".tile").forEach(t=>{t.onpointermove=e=>{const r=t.getBoundingClientRect();t.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*14+"deg");t.style.setProperty("--rx",-((e.clientY-r.top)/r.height-.5)*14+"deg")};t.onpointerleave=()=>{t.style.setProperty("--rx","0deg");t.style.setProperty("--ry","0deg")};t.onpointerenter=()=>{target=1.7;col=getComputedStyle(t).getPropertyValue("--c")};});
-// オシロスコープ：選んだチャンネルの色で波形が流れ、操作で振れ幅が上がる
 const x=sc.getContext("2d");let W,H;function rs(){W=sc.width=sc.clientWidth*devicePixelRatio;H=sc.height=sc.clientHeight*devicePixelRatio}rs();addEventListener("resize",rs);
 (function f(t){amp+=(target-amp)*.08;x.clearRect(0,0,W,H);x.strokeStyle="#1C2440";x.lineWidth=1;for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*W/8,0);x.lineTo(i*W/8,H);x.stroke()}
 for(let k=0;k<3;k++){x.beginPath();x.lineWidth=(3-k)*devicePixelRatio;x.strokeStyle=col;x.globalAlpha=k?.25:1;
