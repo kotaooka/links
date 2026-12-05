@@ -54,7 +54,7 @@ eWRC と Rally の表記は載せない。
 - `data/activity.json`：最近の活動（Actions が自動で書く）
 - 利用者のデータは保存しないので、書き出し・読み込みの機能は付けない
 - アバター画像はリポジトリに置く（Linktree の画像を取り込む）
-- サービスのアイコンは Simple Icons（CC0）の SVG をリポジトリに置く。TONE.NET はアイコンが無いので文字で表す。Qobuz Playlist はリンク先（qobuz-playlists）のアイコンを白い記号にした `livelog.svg`
+- サービスのアイコンは Simple Icons（CC0）の SVG をリポジトリに置く。TONE.NET はアイコンが無いので文字で表す。Qobuz Playlist は Simple Icons に無い Qobuz のロゴを単色の記号に描き直した `qobuz.svg`
 
 ## 動かす環境
 - 最新の Chrome / Edge / Safari / Firefox（PC・iPhone・Android）

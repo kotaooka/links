@@ -92,4 +92,4 @@ node scripts/e2e.mjs http://localhost:8000/index.html
 
 - コード：MIT（`LICENSE`）
 - 書体：Unbounded、Manrope（SIL Open Font License 1.1）
-- アイコン：[Simple Icons](https://github.com/simple-icons/simple-icons)（CC0 1.0）。各ロゴの商標はそれぞれの権利者に帰属する。`livelog.svg` は自作（qobuz-playlists のアイコンを元にしたもの）
+- アイコン：[Simple Icons](https://github.com/simple-icons/simple-icons)（CC0 1.0）。各ロゴの商標はそれぞれの権利者に帰属する。`qobuz.svg` は Simple Icons に無いため、Qobuz のロゴを単色に描き直したもの
