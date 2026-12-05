@@ -20,7 +20,7 @@
       "color": "#FF3DCB",
       "links": [
         { "label": "Last.fm", "sub": "Scrobbles", "url": "https://www.last.fm/user/kotaooka", "icon": "lastdotfm" },
-        { "label": "Live Log", "sub": "Setlist playlists", "url": "https://kotaooka.github.io/qobuz-playlists/", "icon": "livelog" },
+        { "label": "Qobuz Playlist", "sub": "Live log & setlists", "url": "https://kotaooka.github.io/qobuz-playlists/", "icon": "livelog" },
         { "label": "SoundCloud", "sub": "Tracks", "url": "https://soundcloud.com/user-838688370", "icon": "soundcloud" },
         { "label": "TONE.NET", "sub": "AmpliTube tones", "url": "https://tone.net/amplitube/users/kota_ooka", "glyph": "T" }
       ]

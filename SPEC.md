@@ -25,7 +25,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 | カテゴリー | リンク |
 |---|---|
 | Tech | GitHub, YouTube |
-| Music | Last.fm, Live Log（ライブの参戦歴。セットリストの Qobuz プレイリスト）, SoundCloud, TONE.NET |
+| Music | Last.fm, Qobuz Playlist（ライブの参戦歴。セットリストの Qobuz プレイリスト）, SoundCloud, TONE.NET |
 | Film & Anime | IMDb, MyAnimeList |
 | Photography | 500px |
 | Social | X, Reddit, Weibo, Rednote |
@@ -54,7 +54,7 @@ eWRC と Rally の表記は載せない。
 - `data/activity.json`：最近の活動（Actions が自動で書く）
 - 利用者のデータは保存しないので、書き出し・読み込みの機能は付けない
 - アバター画像はリポジトリに置く（Linktree の画像を取り込む）
-- サービスのアイコンは Simple Icons（CC0）の SVG をリポジトリに置く。TONE.NET はアイコンが無いので文字で表す。Live Log はリンク先（qobuz-playlists）のアイコンを白い記号にした `livelog.svg`
+- サービスのアイコンは Simple Icons（CC0）の SVG をリポジトリに置く。TONE.NET はアイコンが無いので文字で表す。Qobuz Playlist はリンク先（qobuz-playlists）のアイコンを白い記号にした `livelog.svg`
 
 ## 動かす環境
 - 最新の Chrome / Edge / Safari / Firefox（PC・iPhone・Android）
