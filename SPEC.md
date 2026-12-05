@@ -25,7 +25,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 | カテゴリー | リンク |
 |---|---|
 | Tech | GitHub, YouTube |
-| Music | Last.fm, SoundCloud, TONE.NET |
+| Music | Last.fm, Qobuz（プレイリスト）, SoundCloud, TONE.NET |
 | Film & Anime | IMDb, MyAnimeList |
 | Photography | 500px |
 | Social | X, Reddit, Weibo, Rednote |
@@ -54,7 +54,7 @@ eWRC と Rally の表記は載せない。
 - `data/activity.json`：最近の活動（Actions が自動で書く）
 - 利用者のデータは保存しないので、書き出し・読み込みの機能は付けない
 - アバター画像はリポジトリに置く（Linktree の画像を取り込む）
-- サービスのアイコンは Simple Icons（CC0）の SVG をリポジトリに置く。TONE.NET はアイコンが無いので文字で表す
+- サービスのアイコンは Simple Icons（CC0）の SVG をリポジトリに置く。TONE.NET と Qobuz はアイコンが無いので文字で表す
 
 ## 動かす環境
 - 最新の Chrome / Edge / Safari / Firefox（PC・iPhone・Android）
@@ -78,7 +78,7 @@ eWRC と Rally の表記は載せない。
 ## 完了の条件と確かめ方
 | 条件 | 確かめ方 |
 |---|---|
-| 上表の 12 リンクがすべて表示され、正しい URL に飛ぶ | `links.json` と表示の自動テスト |
+| 上表の 13 リンクがすべて表示され、正しい URL に飛ぶ | `links.json` と表示の自動テスト |
 | `links.json` だけを編集すればリンクが増減する | テスト用の JSON で表示が変わるテスト |
 | 最近の活動が表示され、取得に失敗しても前回の内容が残る | 取得スクリプトのテスト（通信の失敗を模擬） |
 | スマホ幅 375 px と PC 幅 1280 px で崩れない | スクリーンショットと `check-web.mjs` |

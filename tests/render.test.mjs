@@ -9,6 +9,7 @@ const EXPECTED = {
   GitHub: "https://github.com/kotaooka",
   YouTube: "https://www.youtube.com/@kotaooka",
   "Last.fm": "https://www.last.fm/user/kotaooka",
+  Qobuz: "https://kotaooka.github.io/qobuz-playlists/",
   SoundCloud: "https://soundcloud.com/user-838688370",
   "TONE.NET": "https://tone.net/amplitube/users/kota_ooka",
   IMDb: "https://m.imdb.com/list/ls4109205248/?sort=release_date%2Casc",
@@ -20,9 +21,9 @@ const EXPECTED = {
   Rednote: "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9",
 };
 
-test("links.json has the 12 links from the spec with the right URLs", () => {
+test("links.json has the 13 links from the spec with the right URLs", () => {
   const all = data.groups.flatMap((g) => g.links);
-  assert.equal(all.length, 12);
+  assert.equal(all.length, 13);
   for (const l of all) assert.equal(l.url, EXPECTED[l.label], l.label);
   assert.deepEqual(data.groups.map((g) => g.title), ["Tech", "Music", "Film & Anime", "Photography", "Social"]);
 });
@@ -48,7 +49,7 @@ test("renderGroups follows the data: adding a link adds an anchor", () => {
   assert.ok(html.includes('href="https://b.example/"'));
 });
 
-test("renderGroups renders all 12 real links", () => {
+test("renderGroups renders all 13 real links", () => {
   const html = renderGroups(data.groups);
   for (const url of Object.values(EXPECTED)) assert.ok(html.includes(`href="${esc(url)}"`), url);
 });

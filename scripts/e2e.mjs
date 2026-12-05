@@ -20,9 +20,9 @@ const open = async (opts = {}) => {
   return page;
 };
 
-await check("12 links are shown", async () => {
+await check("13 links are shown", async () => {
   const page = await open();
-  assert.equal(await page.locator("a.lk").count(), 12);
+  assert.equal(await page.locator("a.lk").count(), 13);
   assert.equal(await page.locator("text=eWRC").count(), 0);
   await page.context().close();
 });
@@ -93,7 +93,7 @@ await check("keyboard: Tab reaches every link", async () => {
     const href = await page.evaluate(() => document.activeElement?.closest("a.lk")?.href || null);
     if (href) seen.add(href);
   }
-  assert.equal(seen.size, 12);
+  assert.equal(seen.size, 13);
   await page.context().close();
 });
 
