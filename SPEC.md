@@ -25,7 +25,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 | カテゴリー | リンク |
 |---|---|
 | Tech | GitHub, YouTube |
-| Music | Last.fm, Qobuz Playlist（ライブの参戦歴。セットリストの Qobuz プレイリスト）, SoundCloud, TONE.NET |
+| Music | Qobuz Playlist（ライブの参戦歴。セットリストの Qobuz プレイリスト）, Last.fm, SoundCloud, TONE.NET |
 | Film & Anime | IMDb, MyAnimeList |
 | Photography | 500px |
 | Social | X, Reddit, Weibo, Rednote |
