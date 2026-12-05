@@ -18,7 +18,7 @@ Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開し�
 `data/links.json` を編集して main にマージするだけ。
 
 ```json
-{ "label": "GitHub", "sub": "kotaooka", "url": "https://github.com/kotaooka", "icon": "github" }
+{ "label": "GitHub", "sub": "Apps & tools", "url": "https://github.com/kotaooka", "icon": "github" }
 ```
 
 - `icon` は `assets/icons/<名前>.svg` のファイル名。[Simple Icons](https://simpleicons.org/) から SVG を入れる
