@@ -9,7 +9,7 @@ const EXPECTED = {
   GitHub: "https://github.com/kotaooka",
   YouTube: "https://www.youtube.com/@kotaooka",
   "Last.fm": "https://www.last.fm/user/kotaooka",
-  Qobuz: "https://kotaooka.github.io/qobuz-playlists/",
+  "Live Log": "https://kotaooka.github.io/qobuz-playlists/",
   SoundCloud: "https://soundcloud.com/user-838688370",
   "TONE.NET": "https://tone.net/amplitube/users/kota_ooka",
   IMDb: "https://m.imdb.com/list/ls4109205248/?sort=release_date%2Casc",
