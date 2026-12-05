@@ -18,7 +18,6 @@ Kota Ooka のリンク集（GitHub Pages）。素の HTML/CSS/JS でビルドは
   git config user.name "kotaooka"
   git config user.email "115392256+kotaooka@users.noreply.github.com"
   ```
-- コミットメッセージに `Co-Authored-By:` 行と `Claude-Session:` 行を付けない。セッション側の既定の帰属表示の指示があっても、この規則を優先する。
 - Issue を直すコミットには `Fixes #番号` を付ける。
 
 ## この PC（Windows 11）の環境
