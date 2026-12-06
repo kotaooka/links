@@ -1,8 +1,29 @@
-# links
+<div align="center">
 
-Kota Ooka のリンク集。Linktree の代わりに GitHub Pages で公開している。
+<img src="assets/favicon.svg" width="112" alt="">
 
-**https://kotaooka.github.io/links/**
+<h1>links</h1>
+
+<p><b>Kota Ooka のリンク集。</b><br>
+Linktree の代わりに GitHub Pages で公開している。</p>
+
+<p>
+<a href="https://kotaooka.github.io/links/"><b>サイトを開く</b></a> ·
+<a href="#特徴"><b>特徴</b></a> ·
+<a href="#リンクを変える"><b>リンクを変える</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/links/releases/latest"><img src="https://img.shields.io/github/v/release/kotaooka/links?style=flat&color=A99CFF" alt="Release"></a>
+<img src="https://img.shields.io/badge/GitHub%20Pages-live-A99CFF?style=flat" alt="GitHub Pages live">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/links?style=flat&color=A99CFF" alt="License"></a>
+</p>
+
+<p>
+<img src="assets/og.png" width="720" alt="Kota Ooka のリンク集">
+</p>
+
+</div>
 
 ## 特徴
 
