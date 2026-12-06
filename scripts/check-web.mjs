@@ -3,7 +3,19 @@ import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const { chromium } = createRequire(import.meta.url)("playwright");
+const requireHere = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const name of ["playwright", "playwright-core"]) {
+    try {
+      return requireHere(name);
+    } catch (e) {
+      if (e.code !== "MODULE_NOT_FOUND") throw e;
+    }
+  }
+  console.error("playwright or playwright-core is not installed: npm i -D playwright-core");
+  process.exit(2);
+}
+const { chromium } = loadPlaywright();
 
 const BUDGET = {
   total: [500, 1000],
@@ -18,7 +30,7 @@ const BUDGET = {
 };
 
 function parseArgs(argv) {
-  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true };
+  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true, scroll: true, settle: 10000, channel: process.env.PW_CHANNEL || "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--out") opts.out = argv[++i];
@@ -27,10 +39,17 @@ function parseArgs(argv) {
     else if (a === "--json") opts.json = argv[++i];
     else if (a === "--scale") opts.scale = Number(argv[++i]);
     else if (a === "--no-font-budget") opts.fontBudget = false;
+    else if (a === "--settle") opts.settle = Number(argv[++i]);
+    else if (a === "--no-scroll") opts.scroll = false;
+    else if (a === "--channel") opts.channel = argv[++i];
     else if (!opts.target) opts.target = a;
   }
+  if (!Number.isFinite(opts.settle) || opts.settle < 0) {
+    console.error("--settle must be a number of milliseconds (0 or more)");
+    process.exit(2);
+  }
   if (!opts.target) {
-    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget]");
+    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget] [--settle 10000] [--no-scroll] [--channel msedge]");
     process.exit(2);
   }
   if (!/^https?:\/\//.test(opts.target)) {
@@ -143,11 +162,21 @@ function pageChecks() {
 
   out.headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visible).map((h) => Number(h.tagName[1]));
 
+  // rgb() 以外（oklch()・color-mix() の結果の color(srgb ...) など）は、1 点の canvas に塗って読み取る
+  const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const parse = (c) => {
-    const m = c.match(/rgba?\(([^)]+)\)/);
-    if (!m) return null;
-    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    const m = c.match(/^rgba?\(([^)]+)\)$/);
+    if (m) {
+      const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+      return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    }
+    if (!c || c === "transparent") return null;
+    paint.clearRect(0, 0, 1, 1);
+    paint.fillStyle = "rgba(0, 0, 0, 0)";
+    paint.fillStyle = c;
+    paint.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, a: a / 255 };
   };
   const lum = ({ r, g, b }) => {
     const f = (v) => {
@@ -220,10 +249,42 @@ async function focusCheck(page) {
   return missing;
 }
 
+async function scrollThrough() {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const step = Math.max(200, Math.floor(innerHeight * 0.8));
+  for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+    scrollTo({ top: y, behavior: "instant" });
+    await pause(120);
+  }
+  scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  await pause(300);
+  scrollTo({ top: 0, behavior: "instant" });
+  await pause(300);
+}
+
+async function settleAnimations(limit) {
+  const deadline = Date.now() + limit;
+  const finite = () => document.getAnimations().filter((a) => {
+    if (a.playState !== "running" && a.playState !== "pending") return false;
+    const end = a.effect?.getComputedTiming().endTime;
+    return end !== undefined && Number.isFinite(end);
+  });
+  for (let pending = finite(); pending.length; pending = finite()) {
+    const left = deadline - Date.now();
+    if (left <= 0) return pending.length;
+    await Promise.race([
+      Promise.all(pending.map((a) => a.finished.catch(() => {}))),
+      new Promise((r) => setTimeout(r, left)),
+    ]);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  return 0;
+}
+
 async function run() {
   const opts = parseArgs(process.argv.slice(2));
   mkdirSync(opts.out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(opts.channel ? { channel: opts.channel } : {});
   const kib = (n) => Math.round(n / 1024);
   let first = true;
   for (const theme of opts.themes) {
@@ -245,10 +306,10 @@ async function run() {
       await page.goto(opts.target, { waitUntil: "load" });
       await page.waitForLoadState("networkidle").catch(() => {});
       await page.waitForTimeout(800);
-      await page.evaluate(() => {
-        const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
-        return Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 15000))]);
-      });
+      const perfAtLoad = await page.evaluate(() => ({ ...window.__cw }));
+      if (opts.scroll) await page.evaluate(scrollThrough);
+      const unsettled = opts.settle > 0 ? await page.evaluate(settleAnimations, opts.settle) : 0;
+      if (unsettled) add("WARN", "動きが終わらない", ctx, `${opts.settle} ms 待っても終わらない有限のアニメーション ${unsettled} 個。その途中の状態で測った`);
 
       const r = await page.evaluate(pageChecks);
       await page.screenshot({ path: join(opts.out, `${width}-${theme}.png`), fullPage: true });
@@ -291,7 +352,7 @@ async function run() {
           if (type === "image") imageMax = Math.max(imageMax, size);
           if (type === "font") fontFiles++;
         }
-        const perf = await page.evaluate(() => window.__cw);
+        const perf = perfAtLoad;
         add(grade(kib(sums.total), BUDGET.total), opts.fontBudget ? "転送量の合計" : "転送量の合計（フォントを除く）", "", `${kib(sums.total)} KiB`);
         add(grade(kib(sums.script), BUDGET.script), "JavaScript", "", `${kib(sums.script)} KiB`);
         add(grade(kib(sums.stylesheet), BUDGET.stylesheet), "CSS", "", `${kib(sums.stylesheet)} KiB`);
