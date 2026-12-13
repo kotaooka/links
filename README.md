@@ -30,6 +30,7 @@ Linktree の代わりに GitHub Pages で公開している。</p>
 - ぼかした光が流れる背景、ネオンの光をまとって漂うリングと球、瞬く光の粒（スマホでも動く）
 - PC では、プロフィールがカーソルの方へ傾き、リンクのカードがカーソルの位置で傾いて手前に浮く
 - プロフィールの下に「Recently listened」（ListenBrainz で最後に聴いた 1 曲とジャケット画像）、「Recently read」（MyAnimeList で最近更新したマンガ 1 件）、「GitHub」（最新の 1 件と説明文）を分けて表示する（3 時間ごとに自動更新）。「Recently listened」の横で音のバーが動く
+- スマホでは、名前の下に主なサービス（X・GitHub・YouTube・Reddit・Last.fm）のアイコンを横一列に並べ、最初の画面からすぐ移れるようにする（PC ではリンクの一覧が最初から見えるので出さない）
 - Android では、スマホを傾けると背景と浮かぶ形が傾きに合わせて動く
 - OS の「視差効果を減らす」「アニメーションを削除」の設定では動きを止める
 - 外部へは接続しない（書体・アイコン・アバターはすべて同梱）
@@ -45,6 +46,9 @@ Linktree の代わりに GitHub Pages で公開している。</p>
 - `icon` は `assets/icons/<名前>.svg` のファイル名。[Simple Icons](https://simpleicons.org/) から SVG を入れる
 - アイコンが無いサービスは `icon` の代わりに `"glyph": "T"` のように 1 文字を書く
 - カテゴリー（`groups`）ごとに `color` で色を変えられる
+- `sub` が英語以外なら `"lang": "zh-CN"` のように言語を書く（読み上げや字形のため）
+- スマホで名前の下に並べるアイコンは、`profile.quick` にリンクの `label` を並べて決める（3〜6 個）
+- リンクには `rel="me"` が付き、全リンクが検索エンジン向けの人物情報（JSON-LD の `sameAs`）にも入る
 
 ## 写真を載せる
 
@@ -67,7 +71,7 @@ Linktree の代わりに GitHub Pages で公開している。</p>
 
 - GitHub：公開リポジトリのうち最近 push したもの 5 件（フォークとアーカイブは除く）
 - MyAnimeList（利用者 `kotaooka`）：マンガのリストの RSS から、最近更新した 1 作品と状態・話数
-- ListenBrainz（利用者 `kotaooka`）：最後に聴いた 1 曲。ジャケット画像は Cover Art Archive から 250px の JPEG（300KB まで）を取って `data/cover-<番号>.jpg` に置く。取れなければ画像なしで出す。Last.fm の再生記録を ListenBrainz に取り込む設定にしてある
+- ListenBrainz（利用者 `kotaooka`）：最後に聴いた 1 曲。押すと Last.fm の再生記録を開く（リンクの一覧にある Last.fm とそろえるため）。ジャケット画像は Cover Art Archive から 250px の JPEG（300KB まで）を取って `data/cover-<番号>.jpg` に置く。取れなければ画像なしで出す。Last.fm の再生記録を ListenBrainz に取り込む設定にしてある
 - 取得に失敗したとき・再生記録が無いときは、そのサービスの前回（公開中のページ）の内容を残す。全部無いときは欄ごと隠す
 - 取得した内容は公開するファイルにだけ書き、リポジトリにはコミットしない
 - 鍵（API キー）は要らない
@@ -112,5 +116,5 @@ node scripts/e2e.mjs http://localhost:8000/index.html
 ## ライセンス
 
 - コード：MIT（`LICENSE`）
-- 書体：Unbounded、Manrope（SIL Open Font License 1.1）
+- 書体：Unbounded、Manrope（SIL Open Font License 1.1）。Unbounded は欧文（Latin-1）と使う太さ 500〜800 だけに絞って軽くしてある
 - アイコン：[Simple Icons](https://github.com/simple-icons/simple-icons)（CC0 1.0）。各ロゴの商標はそれぞれの権利者に帰属する。`qobuz.svg` は Simple Icons に無いため、Qobuz のロゴを単色に描き直したもの

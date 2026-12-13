@@ -26,7 +26,7 @@ export function parseListenBrainz(body, limit = 1) {
         source: "ListenBrainz",
         action: "Listened",
         title: `${l.track_metadata.artist_name} — ${l.track_metadata.track_name}`,
-        url: `https://listenbrainz.org/user/${LISTENBRAINZ_USER}/`,
+        url: "https://www.last.fm/user/kotaooka",
         date: new Date(Number(l.listened_at) * 1000).toISOString(),
       };
       if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(mbid) && /^\d{1,20}$/.test(caa)) {

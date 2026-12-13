@@ -1,4 +1,4 @@
-import { renderGroups, renderActivity } from "./render.js";
+import { renderGroups, renderActivity, renderQuick, personJsonLd } from "./render.js";
 import { VERSION } from "../version.js";
 
 const $ = (s) => document.querySelector(s);
@@ -58,6 +58,15 @@ async function load() {
   }
   if (data?.groups) {
     $("#links").innerHTML = renderGroups(data.groups, ICONS);
+    const quick = renderQuick(data.profile?.quick, data.groups, ICONS);
+    if (quick) {
+      $("#quick").innerHTML = quick;
+      $("#quick").hidden = false;
+    }
+    const ld = document.createElement("script");
+    ld.type = "application/ld+json";
+    ld.textContent = JSON.stringify(personJsonLd(data)).replace(/</g, "\\u003c");
+    document.head.append(ld);
     bindTilt();
   } else {
     $("#links").innerHTML = `<p class="err">Links could not be loaded. Try reloading the page.</p>`;

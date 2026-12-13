@@ -4,7 +4,8 @@
     "handle": "@kotaooka",
     "bio": "It's me!",
     "tagline": "Tech · Music · Film · Photo",
-    "avatar": "assets/avatar.jpg"
+    "avatar": "assets/avatar.jpg",
+    "quick": ["X", "GitHub", "YouTube", "Reddit", "Last.fm"]
   },
   "groups": [
     {
@@ -29,7 +30,7 @@
       "title": "Film & Anime",
       "color": "#FFD23D",
       "links": [
-        { "label": "IMDb", "sub": "Watchlist", "url": "https://m.imdb.com/list/ls4109205248/?sort=release_date%2Casc", "icon": "imdb" },
+        { "label": "IMDb", "sub": "Watchlist", "url": "https://www.imdb.com/list/ls4109205248/?sort=release_date%2Casc", "icon": "imdb" },
         { "label": "MyAnimeList", "sub": "Manga list", "url": "https://myanimelist.net/mangalist/kotaooka", "icon": "myanimelist" }
       ]
     },
@@ -46,8 +47,8 @@
       "links": [
         { "label": "X", "sub": "@kotaooka", "url": "https://x.com/kotaooka", "icon": "x" },
         { "label": "Reddit", "sub": "u/kotaooka", "url": "https://www.reddit.com/user/kotaooka/", "icon": "reddit" },
-        { "label": "Weibo", "sub": "微博", "url": "https://weibo.com/u/7381094881", "icon": "sinaweibo" },
-        { "label": "Rednote", "sub": "小红书", "url": "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9", "icon": "xiaohongshu" }
+        { "label": "Weibo", "sub": "微博", "lang": "zh-CN", "url": "https://weibo.com/u/7381094881", "icon": "sinaweibo" },
+        { "label": "Rednote", "sub": "小红书", "lang": "zh-CN", "url": "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9", "icon": "xiaohongshu" }
       ]
     }
   ]

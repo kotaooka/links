@@ -10,6 +10,8 @@ export function safeUrl(u) {
   }
 }
 
+const langAttr = (lang) => (/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(lang || "") ? ` lang="${lang}"` : "");
+
 export function iconHtml(link, base = "assets/icons/") {
   if (link.icon && /^[a-z0-9-]+$/.test(link.icon)) return `<span class="ic"><span class="glyph" style="--src:url('${base}${esc(link.icon)}.svg')"></span></span>`;
   return `<span class="ic"><span class="letter">${esc(link.glyph || link.label?.[0] || "")}</span></span>`;
@@ -22,7 +24,7 @@ export function renderGroups(groups, base = "assets/icons/") {
       const items = g.links
         .map(
           (l) =>
-            `<li><a class="lk" href="${esc(safeUrl(l.url))}" style="--d:${n++}">${iconHtml(l, base)}<span class="t">${esc(l.label)}<small>${esc(l.sub)}</small></span><span class="ar" aria-hidden="true"></span></a></li>`
+            `<li><a class="lk" href="${esc(safeUrl(l.url))}" rel="me" style="--d:${n++}">${iconHtml(l, base)}<span class="t">${esc(l.label)}<small${langAttr(l.lang)}>${esc(l.sub)}</small></span><span class="ar" aria-hidden="true"></span></a></li>`
         )
         .join("");
       const photos = (g.photos || [])
@@ -64,7 +66,7 @@ export function renderActivity(items, now = Date.now()) {
       ? `<img class="cv" src="${a.image}" alt="" width="48" height="48" loading="lazy" decoding="async">`
       : "";
   const li = (a) =>
-    `<li><a href="${esc(safeUrl(a.url))}">${cover(a)}<span class="tx"><span class="at">${esc(a.title)}</span>${a.desc ? `<span class="ds">${esc(a.desc)}</span>` : ""}<small>${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></span></a></li>`;
+    `<li><a href="${esc(safeUrl(a.url))}">${cover(a)}<span class="tx"><span class="at">${esc(a.title)}</span>${a.desc ? `<span class="ds"${/[\u3040-\u30ff]/.test(a.desc) ? ' lang="ja"' : ""}>${esc(a.desc)}</span>` : ""}<small>${esc(a.action)} · ${esc(timeAgo(a.date, now))}</small></span></a></li>`;
   const block = (cls, title, list) =>
     list.length ? `<div class="act ${cls}"><h2>${title}</h2><ul>${list.map(li).join("")}</ul></div>` : "";
   const track = items.filter((a) => a.source === "ListenBrainz").slice(0, 1);
@@ -73,4 +75,29 @@ export function renderActivity(items, now = Date.now()) {
     block("read", "Recently read", items.filter((a) => a.source === "MyAnimeList").slice(0, 1)) +
     block("gh", "GitHub", items.filter((a) => a.source === "GitHub").slice(0, 5))
   );
+}
+
+export function renderQuick(labels, groups, base = "assets/icons/") {
+  if (!Array.isArray(labels)) return "";
+  const found = new Map();
+  for (const g of groups || []) for (const l of g.links || []) found.set(l.label, { l, color: g.color });
+  return labels
+    .filter((name) => found.has(name))
+    .map((name) => {
+      const { l, color } = found.get(name);
+      return `<li><a class="qk" href="${esc(safeUrl(l.url))}" rel="me" aria-label="${esc(l.label)}" style="--c:${esc(color)}">${iconHtml(l, base)}</a></li>`;
+    })
+    .join("");
+}
+
+export function personJsonLd(data, url = "https://kotaooka.github.io/links/") {
+  const p = data?.profile || {};
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: p.name,
+    url,
+    image: new URL(p.avatar || "assets/avatar.jpg", url).href,
+    sameAs: (data?.groups || []).flatMap((g) => g.links.map((l) => safeUrl(l.url))).filter((u) => u !== "#"),
+  };
 }
