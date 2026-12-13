@@ -55,7 +55,7 @@ const lb = { payload: { count: 2, listens: [
 test("parseListenBrainz returns the last listened track", () => {
   assert.deepEqual(parseListenBrainz(lb), [{
     source: "ListenBrainz", action: "Listened", title: "Sakanaction — Shin Takarajima",
-    url: "https://listenbrainz.org/user/kotaooka/", date: "2025-12-02T07:00:00.000Z",
+    url: "https://www.last.fm/user/kotaooka", date: "2025-12-02T07:00:00.000Z",
   }]);
 });
 

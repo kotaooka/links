@@ -8,7 +8,7 @@ Linktree（https://linktr.ee/kotaooka）の代わりに、GitHub Pages で自分
 - 本人は、リンクの追加・変更を 1 つのファイルの編集だけで行う
 
 ## 機能（初版）
-1. プロフィールの表示：アバター、名前「Kota Ooka」、一言「It's me!」
+1. プロフィールの表示：アバター、名前「Kota Ooka」、一言「It's me!」。スマホ（960 px 未満）では、その下に `profile.quick` で選んだ主なサービスのアイコンを横一列に並べる（v1.4.0）
 2. カテゴリーごとのリンク（下表）。リンクの中身は `data/links.json` の 1 か所に書く
 3. 最近の活動：「Recently listened」（横で音のバーが動く）に ListenBrainz で最後に聴いた 1 曲とジャケット画像、「Recently read」に MyAnimeList で最近更新したマンガ 1 件、「GitHub」に GitHub の最新 1 件と説明文、欄を分けて表示する（YouTube は表示しない）。GitHub Actions が 3 時間ごとに取得して、公開する `data/activity.json` に書き込む。取得に失敗した日は前回（公開中）のデータを残し、データが無いときは欄ごと隠す
 4. 写真：カテゴリーに `photos` があれば、リンクの下に 3 列で並べる（`assets/photos/` の写真だけ）
@@ -48,6 +48,9 @@ eWRC と Rally の表記は載せない。
 - 動きの性格：なめらかに減速する（出てくる動きは `cubic-bezier(.05,.7,.1,1)`）
 - リンクはすべて新しいタブではなく同じタブで開く（スマホのアプリ内ブラウザで戻りやすくするため）
 - キーボードの Tab で全リンクに移れ、フォーカスが見える
+- リンクには `rel="me"` を付け、全リンクを JSON-LD（Person の `sameAs`）にも載せる（v1.4.0）
+- 英語以外の説明には `lang` を付ける（Weibo・Rednote は `zh-CN`、活動の日本語の説明は `ja`）（v1.4.0）
+- 「Recently listened」を押すと Last.fm の再生記録を開く（v1.4.0）
 
 ## データ
 - `data/links.json`：プロフィールとリンク（本人が手で編集する）

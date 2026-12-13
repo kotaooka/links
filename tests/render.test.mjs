@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { renderGroups, renderActivity, timeAgo, safeUrl, esc } from "../assets/render.js";
+import { renderGroups, renderActivity, renderQuick, personJsonLd, timeAgo, safeUrl, esc } from "../assets/render.js";
 
 const data = JSON.parse(readFileSync(new URL("../data/links.json", import.meta.url), "utf8"));
 
@@ -12,7 +12,7 @@ const EXPECTED = {
   "Qobuz Playlist": "https://kotaooka.github.io/qobuz-playlists/",
   SoundCloud: "https://soundcloud.com/user-838688370",
   "TONE.NET": "https://tone.net/amplitube/users/kota_ooka",
-  IMDb: "https://m.imdb.com/list/ls4109205248/?sort=release_date%2Casc",
+  IMDb: "https://www.imdb.com/list/ls4109205248/?sort=release_date%2Casc",
   MyAnimeList: "https://myanimelist.net/mangalist/kotaooka",
   "500px": "https://500px.com/p/kotaooka",
   X: "https://x.com/kotaooka",
@@ -153,4 +153,55 @@ test("icon names outside [a-z0-9-] fall back to a letter", () => {
   const html = renderGroups([{ title: "A", color: "#fff", links: [{ label: "Bad", sub: "", url: "https://a.example/", icon: "x') ;}" }] }]);
   assert.ok(!html.includes("--src"));
   assert.ok(html.includes('class="letter">B<'));
+});
+
+test("profile links are marked rel=me", () => {
+  const html = renderGroups(data.groups);
+  assert.equal((html.match(/rel="me"/g) || []).length, 13);
+});
+
+test("links with a lang get it on the subtitle", () => {
+  const html = renderGroups([{ title: "S", color: "#fff", links: [{ label: "Weibo", sub: "微博", lang: "zh-CN", url: "https://weibo.com/" }, { label: "X", sub: "@a", url: "https://x.com/" }] }]);
+  assert.ok(html.includes('<small lang="zh-CN">微博</small>'));
+  assert.ok(html.includes("<small>@a</small>"));
+  assert.ok(!renderGroups([{ title: "S", color: "#fff", links: [{ label: "A", sub: "a", lang: '"><b>', url: "https://a.example/" }] }]).includes("<b>"));
+});
+
+test("Weibo and Rednote subtitles are marked Chinese", () => {
+  const all = data.groups.flatMap((g) => g.links);
+  assert.equal(all.find((l) => l.label === "Weibo").lang, "zh-CN");
+  assert.equal(all.find((l) => l.label === "Rednote").lang, "zh-CN");
+});
+
+test("renderQuick makes labelled icon buttons from profile.quick, in order", () => {
+  const html = renderQuick(data.profile.quick, data.groups);
+  const labels = [...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(labels, data.profile.quick);
+  assert.ok(labels.length >= 3 && labels.length <= 6);
+  assert.ok(html.includes('href="https://x.com/kotaooka"'));
+  assert.equal((html.match(/rel="me"/g) || []).length, labels.length);
+  assert.ok(html.includes("--c:#5BFF9E"));
+});
+
+test("renderQuick skips unknown labels and returns empty without a list", () => {
+  const html = renderQuick(["Nope", "X"], data.groups);
+  assert.equal((html.match(/<a /g) || []).length, 1);
+  assert.equal(renderQuick(undefined, data.groups), "");
+  assert.equal(renderQuick(["Nope"], data.groups), "");
+});
+
+test("personJsonLd lists every profile url as sameAs", () => {
+  const p = personJsonLd(data);
+  assert.equal(p["@type"], "Person");
+  assert.equal(p.name, "Kota Ooka");
+  assert.equal(p.url, "https://kotaooka.github.io/links/");
+  assert.deepEqual([...p.sameAs].sort(), Object.values(EXPECTED).sort());
+  assert.equal(p.sameAs.length, 13);
+});
+
+test("Japanese descriptions in activity get lang=ja", () => {
+  const html = renderActivity([{ source: "GitHub", action: "Updated", title: "r", desc: "品質管理のためのWebツール", url: "https://github.com/a/r", date: "2026-12-01T00:00:00Z" }]);
+  assert.ok(html.includes('<span class="ds" lang="ja">'));
+  const en = renderActivity([{ source: "GitHub", action: "Updated", title: "r", desc: "profile readme", url: "https://github.com/a/r", date: "2026-12-01T00:00:00Z" }]);
+  assert.ok(en.includes('<span class="ds">profile readme'));
 });
