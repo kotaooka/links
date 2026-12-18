@@ -173,21 +173,29 @@ test("Weibo and Rednote subtitles are marked Chinese", () => {
   assert.equal(all.find((l) => l.label === "Rednote").lang, "zh-CN");
 });
 
-test("renderQuick makes labelled icon buttons from profile.quick, in order", () => {
-  const html = renderQuick(data.profile.quick, data.groups);
-  const labels = [...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(labels, data.profile.quick);
-  assert.ok(labels.length >= 3 && labels.length <= 6);
-  assert.ok(html.includes('href="https://x.com/kotaooka"'));
-  assert.equal((html.match(/rel="me"/g) || []).length, labels.length);
-  assert.ok(html.includes("--c:#5BFF9E"));
+const QUICK_GROUPS = [
+  { title: "S", color: "#123456", links: [{ label: "A", url: "https://a.example/" }, { label: "B", url: "https://b.example/" }] },
+  { title: "T", color: "#abcdef", links: [{ label: "C", url: "https://c.example/" }] },
+];
+
+test("renderQuick makes labelled icon buttons in the given order", () => {
+  const html = renderQuick(["C", "A"], QUICK_GROUPS);
+  const buttons = [...html.matchAll(/href="([^"]+)" rel="me" aria-label="([^"]+)" style="--c:([^"]+)"/g)].map((m) => m.slice(1));
+  assert.deepEqual(buttons, [["https://c.example/", "C", "#abcdef"], ["https://a.example/", "A", "#123456"]]);
 });
 
 test("renderQuick skips unknown labels and returns empty without a list", () => {
-  const html = renderQuick(["Nope", "X"], data.groups);
+  const html = renderQuick(["Nope", "A"], QUICK_GROUPS);
   assert.equal((html.match(/<a /g) || []).length, 1);
-  assert.equal(renderQuick(undefined, data.groups), "");
-  assert.equal(renderQuick(["Nope"], data.groups), "");
+  assert.equal(renderQuick(undefined, QUICK_GROUPS), "");
+  assert.equal(renderQuick(["Nope"], QUICK_GROUPS), "");
+});
+
+test("profile.quick has 3 to 6 labels that all exist in the links", () => {
+  const { quick } = data.profile;
+  const all = data.groups.flatMap((g) => g.links.map((l) => l.label));
+  assert.ok(quick.length >= 3 && quick.length <= 6);
+  assert.deepEqual(quick.filter((name) => !all.includes(name)), []);
 });
 
 test("personJsonLd lists every profile url as sameAs", () => {
