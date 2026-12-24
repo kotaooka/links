@@ -13,7 +13,8 @@
       "color": "#3DF5FF",
       "links": [
         { "label": "GitHub", "sub": "Apps & tools", "url": "https://github.com/kotaooka", "icon": "github" },
-        { "label": "YouTube", "sub": "Sim racing & QC playlists", "url": "https://www.youtube.com/@kotaooka", "icon": "youtube" }
+        { "label": "YouTube", "sub": "Sim racing & QC playlists", "url": "https://www.youtube.com/@kotaooka", "icon": "youtube" },
+        { "label": "OverTake", "sub": "Assetto Corsa mods", "url": "https://www.overtake.gg/downloads/authors/kotaooka.2253295/", "icon": "overtake" }
       ]
     },
     {
