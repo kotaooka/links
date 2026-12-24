@@ -8,6 +8,7 @@ const data = JSON.parse(readFileSync(new URL("../data/links.json", import.meta.u
 const EXPECTED = {
   GitHub: "https://github.com/kotaooka",
   YouTube: "https://www.youtube.com/@kotaooka",
+  OverTake: "https://www.overtake.gg/downloads/authors/kotaooka.2253295/",
   "Last.fm": "https://www.last.fm/user/kotaooka",
   "Qobuz Playlist": "https://kotaooka.github.io/qobuz-playlists/",
   SoundCloud: "https://soundcloud.com/user-838688370",
@@ -21,9 +22,9 @@ const EXPECTED = {
   Rednote: "https://www.xiaohongshu.com/user/profile/69be473400000000260020c9",
 };
 
-test("links.json has the 13 links from the spec with the right URLs", () => {
+test("links.json has the 14 links from the spec with the right URLs", () => {
   const all = data.groups.flatMap((g) => g.links);
-  assert.equal(all.length, 13);
+  assert.equal(all.length, 14);
   for (const l of all) assert.equal(l.url, EXPECTED[l.label], l.label);
   assert.deepEqual(data.groups.map((g) => g.title), ["Tech", "Music", "Film & Anime", "Photography", "Social"]);
 });
@@ -49,7 +50,7 @@ test("renderGroups follows the data: adding a link adds an anchor", () => {
   assert.ok(html.includes('href="https://b.example/"'));
 });
 
-test("renderGroups renders all 13 real links", () => {
+test("renderGroups renders all 14 real links", () => {
   const html = renderGroups(data.groups);
   for (const url of Object.values(EXPECTED)) assert.ok(html.includes(`href="${esc(url)}"`), url);
 });
@@ -157,7 +158,7 @@ test("icon names outside [a-z0-9-] fall back to a letter", () => {
 
 test("profile links are marked rel=me", () => {
   const html = renderGroups(data.groups);
-  assert.equal((html.match(/rel="me"/g) || []).length, 13);
+  assert.equal((html.match(/rel="me"/g) || []).length, 14);
 });
 
 test("links with a lang get it on the subtitle", () => {
@@ -204,7 +205,7 @@ test("personJsonLd lists every profile url as sameAs", () => {
   assert.equal(p.name, "Kota Ooka");
   assert.equal(p.url, "https://kotaooka.github.io/links/");
   assert.deepEqual([...p.sameAs].sort(), Object.values(EXPECTED).sort());
-  assert.equal(p.sameAs.length, 13);
+  assert.equal(p.sameAs.length, 14);
 });
 
 test("Japanese descriptions in activity get lang=ja", () => {
